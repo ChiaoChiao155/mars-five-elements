@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>火星塞車中：五行贖船大作戰</title>
+  <meta name="description" content="五名金木水火土太空人被困在人滿為患的火星扣留場，靠五行相生相剋解決日常荒謬問題，贖回零重力泡麵廚房艙！" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app-shell" id="app-shell">
+    <h1 class="header-brand">火星塞車中：五行贖船大作戰</h1>
+
+    <!-- Compact Header -->
+    <header class="game-header">
+      <div class="progress-box">
+        <div class="progress-top">
+          <span class="progress-label" id="room-short-label">泡麵廚房艙</span>
+          <span class="progress-nums" id="room-tier-label">家具 1/4</span>
+        </div>
+        <div class="progress-track" aria-label="Room progress">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <span class="card-count-pill" id="card-counter">0/8</span>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="gag-btn" aria-label="Open Gag Encyclopedia">
+          <span>📖</span>
+          <span id="gag-btn-text">吐槽</span>
+          <span class="gag-count" id="gag-count">0</span>
+        </button>
+        <button type="button" class="icon-btn" id="sound-btn" aria-label="Toggle Sound">🔊</button>
+        <button type="button" class="icon-btn" id="lang-btn" aria-label="Toggle Language">EN</button>
+      </div>
+    </header>
+
+    <!-- Corner Wuxing Dial + Tutorial / Crew Radio Bar -->
+    <section class="wuxing-bar" aria-label="Five-Element dial and crew radio">
+      <div class="wuxing-dial-box">
+        <div class="wuxing-svg-wrap" id="wuxing-svg-wrap"></div>
+      </div>
+      <div class="radio-panel">
+        <div class="wx-top-row">
+          <div class="wx-legend-row" id="wx-legend-row"></div>
+          <button type="button" class="icon-btn wx-help-btn" id="wx-guide-btn" aria-label="Five-Element Guide">？</button>
+        </div>
+        <div class="radio-bubble" id="radio-bubble">
+          <div class="radio-tag" id="radio-tag"></div>
+          <div class="radio-text" id="radio-text"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Problem Cards (1 during tutorial 1-3, max 2 from card 4) -->
+    <section class="cards-zone" id="cards-zone" aria-label="Active Mars resident problems"></section>
+
+    <!-- Unified Action Bar: Selection Status + Confirm Dispatch Button -->
+    <div class="dispatch-bar">
+      <div class="dispatch-status" id="dispatch-status"></div>
+      <button type="button" class="dispatch-btn" id="dispatch-btn" disabled>🚀 出發</button>
+    </div>
+
+    <!-- Bottom 5 Crew Dock -->
+    <nav class="crew-dock" id="crew-dock" aria-label="Five-Element astronauts"></nav>
+  </main>
+
+  <!-- Floating Toast Layer -->
+  <div class="toast-layer" id="toast-layer" aria-live="polite"></div>
+
+  <!-- Opening Intro Overlay -->
+  <div class="overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="modal-card">
+      <div>
+        <h2 class="modal-title" id="intro-title">火星塞車中：五行贖船大作戰</h2>
+        <p class="modal-sub" id="intro-sub"></p>
+      </div>
+      <div class="intro-art" id="intro-art-wrap"></div>
+      <p class="modal-sub" id="intro-desc" style="margin:0;"></p>
+      <div class="intro-motto" id="intro-motto"></div>
+      <button type="button" class="primary-btn" id="start-btn">🚀 開始第一關</button>
+    </div>
+  </div>
+
+  <!-- Settlement Overlay (Room #1 Assembly) -->
+  <div class="overlay hidden" id="settle-overlay" role="dialog" aria-modal="true" aria-labelledby="settle-title">
+    <div class="modal-card">
+      <div>
+        <h2 class="modal-title" id="settle-title"></h2>
+        <p class="modal-sub" id="settle-sub"></p>
+      </div>
+      <div class="room-stage" id="room-svg-wrap"></div>
+      <div class="tier-chips" id="tier-chips"></div>
+      <div class="intro-motto" id="settle-quote"></div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="stat-perfect-val">0</div>
+          <div class="stat-lbl" id="stat-perfect-lbl"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-normal-val">0</div>
+          <div class="stat-lbl" id="stat-normal-lbl"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-gags-val">0/10</div>
+          <div class="stat-lbl" id="stat-gags-lbl"></div>
+        </div>
+      </div>
+      <button type="button" class="ad-btn" id="fake-ad-btn"></button>
+      <div class="btn-row-2">
+        <button type="button" class="secondary-btn" id="settle-gags-btn"></button>
+        <button type="button" class="secondary-btn" id="copy-share-btn"></button>
+      </div>
+      <button type="button" class="primary-btn" id="replay-btn"></button>
+    </div>
+  </div>
+
+  <!-- Gag Encyclopedia Overlay -->
+  <div class="overlay hidden" id="gag-overlay" role="dialog" aria-modal="true" aria-labelledby="gag-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="gag-modal-title"></h2>
+          <p class="modal-sub" id="gag-modal-sub"></p>
+        </div>
+        <button type="button" class="close-btn" id="gag-close-btn" aria-label="Close">×</button>
+      </div>
+      <div class="gag-list" id="gag-list"></div>
+    </div>
+  </div>
+
+  <!-- Wuxing Guide Overlay -->
+  <div class="overlay hidden" id="wx-overlay" role="dialog" aria-modal="true" aria-labelledby="wx-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="wx-modal-title"></h2>
+          <p class="modal-sub" id="wx-modal-sub"></p>
+        </div>
+        <button type="button" class="close-btn" id="wx-close-btn" aria-label="Close">×</button>
+      </div>
+      <div class="wx-guide-list" id="wx-guide-list"></div>
+      <button type="button" class="primary-btn" id="wx-guide-done-btn"></button>
+    </div>
+  </div>
+
+  <!-- Fake Mars Parody Ad Overlay -->
+  <div class="overlay hidden" id="ad-overlay" role="dialog" aria-modal="true" aria-labelledby="ad-title">
+    <div class="modal-card">
+      <div>
+        <h2 class="modal-title" id="ad-title"></h2>
+        <p class="modal-sub" id="ad-sub"></p>
+      </div>
+      <div class="fake-ad-screen">
+        <div style="font-size:38px;line-height:1;">🪐🏢</div>
+        <div class="fake-ad-headline" id="ad-headline"></div>
+        <div class="fake-ad-copy" id="ad-copy"></div>
+        <div class="fake-ad-bar"><div class="fake-ad-fill" id="ad-fill"></div></div>
+      </div>
+      <button type="button" class="primary-btn" id="ad-action-btn" disabled></button>
+    </div>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>
