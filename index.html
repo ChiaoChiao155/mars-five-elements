@@ -11,7 +11,7 @@
   <main class="app-shell" id="app-shell">
     <h1 class="header-brand">火星塞車中：五行贖船大作戰</h1>
 
-    <!-- Compact Header -->
+    <!-- Compact Top Meta Bar (intentionally kept small per user feedback) -->
     <header class="game-header">
       <div class="progress-box">
         <div class="progress-top">
@@ -36,38 +36,61 @@
       </div>
     </header>
 
-    <!-- Corner Wuxing Dial + Tutorial / Crew Radio Bar -->
-    <section class="wuxing-bar" aria-label="Five-Element dial and crew radio">
+    <!-- High-Contrast Wuxing Dial + Plain-Language Big Helper -->
+    <section class="wuxing-bar" aria-label="Five-Element dial and plain-language hints">
       <div class="wuxing-dial-box">
         <div class="wuxing-svg-wrap" id="wuxing-svg-wrap"></div>
       </div>
-      <div class="radio-panel">
-        <div class="wx-top-row">
-          <div class="wx-legend-row" id="wx-legend-row"></div>
+      <div class="helper-panel">
+        <div class="helper-top-row">
+          <div class="helper-title" id="helper-title">看這裡派人</div>
           <button type="button" class="icon-btn wx-help-btn" id="wx-guide-btn" aria-label="Five-Element Guide">？</button>
         </div>
-        <div class="radio-bubble" id="radio-bubble">
-          <div class="radio-tag" id="radio-tag"></div>
-          <div class="radio-text" id="radio-text"></div>
-        </div>
+        <div class="wx-legend-stack" id="wx-legend-row"></div>
+        <div class="tut-banner hidden" id="tut-banner"></div>
       </div>
     </section>
 
     <!-- Active Problem Cards (1 during tutorial 1-3, max 2 from card 4) -->
     <section class="cards-zone" id="cards-zone" aria-label="Active Mars resident problems"></section>
 
-    <!-- Unified Action Bar: Selection Status + Confirm Dispatch Button -->
+    <!-- Unified Action Bar: Big Status + Big Confirm Dispatch Button -->
     <div class="dispatch-bar">
       <div class="dispatch-status" id="dispatch-status"></div>
       <button type="button" class="dispatch-btn" id="dispatch-btn" disabled>🚀 出發</button>
     </div>
 
-    <!-- Bottom 5 Crew Dock -->
+    <!-- Bottom 5 Crew Dock (Enlarged Touch Targets & Names) -->
     <nav class="crew-dock" id="crew-dock" aria-label="Five-Element astronauts"></nav>
   </main>
 
-  <!-- Floating Toast Layer -->
+  <!-- Top-Edge Flash Banner (for Ordinary Solve — non-blocking, keeps pace moving!) -->
+  <div class="edge-flash-layer" id="edge-flash-layer" aria-live="polite"></div>
+
+  <!-- Copy Confirmation Toast Layer -->
   <div class="toast-layer" id="toast-layer" aria-live="polite"></div>
+
+  <!-- BIG Center Result Overlay (Perfect & Backfire ONLY: 4s auto-continue ring, tap anywhere to continue, background queue visible & patience frozen) -->
+  <div class="overlay is-result-backdrop hidden" id="result-overlay" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="result-card" id="result-card">
+      <div class="result-badge-row" id="result-badge-row"></div>
+      <h2 class="result-title" id="result-title"></h2>
+      <div class="result-gag-box" id="result-gag-box">
+        <p class="result-gag-text" id="result-gag-text"></p>
+      </div>
+      <div class="result-unlock-pill hidden" id="result-unlock-pill"></div>
+      <button type="button" class="result-continue-btn" id="result-continue-btn">
+        <span class="countdown-ring-wrap" aria-hidden="true">
+          <svg class="countdown-ring-svg" viewBox="0 0 36 36">
+            <circle class="countdown-ring-bg" cx="18" cy="18" r="15"></circle>
+            <circle class="countdown-ring-fg" id="result-ring-fg" cx="18" cy="18" r="15"></circle>
+          </svg>
+          <span class="countdown-ring-num" id="result-ring-num">4</span>
+        </span>
+        <span id="result-continue-label">點任意處立即繼續</span>
+      </button>
+    </div>
+  </div>
 
   <!-- Opening Intro Overlay -->
   <div class="overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -153,7 +176,7 @@
         <p class="modal-sub" id="ad-sub"></p>
       </div>
       <div class="fake-ad-screen">
-        <div style="font-size:38px;line-height:1;">🪐🏢</div>
+        <div style="font-size:40px;line-height:1;">🪐🏢</div>
         <div class="fake-ad-headline" id="ad-headline"></div>
         <div class="fake-ad-copy" id="ad-copy"></div>
         <div class="fake-ad-bar"><div class="fake-ad-fill" id="ad-fill"></div></div>
