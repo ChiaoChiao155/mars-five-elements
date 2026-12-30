@@ -28,8 +28,8 @@
   const I18N = {
     zh: {
       pageTitle: "火星塞車中：五行贖船大作戰",
-      roomShort: "泡麵廚房艙",
-      roomFull: "零重力泡麵廚房艙",
+      roomShort: "泡麵廚房",
+      roomFull: "無重力泡麵廚房艙",
       tierCounter: (tier) => `家具 ${tier}/4`,
       gagBtnLabel: "吐槽",
       introTitle: "火星塞車中：五行贖船大作戰",
@@ -37,10 +37,11 @@
       introDesc: "母船被扣留準備拆零件！幫火星鄰居處理鳥事，把第一間房贖回來。",
       introMotto: "「前 3 題帶你輕鬆上手，不用背五行表、看卡片提示就能玩！」",
       startBtn: "開始第一關",
-      helperTitle: "照這裡派人（不用背表）",
+      helperTitle: "照這裡派人",
       dialCounterPill: (cEmoji, cName) => `${cEmoji}${cName} 剋它 → 普通`,
       dialGenPill: (gEmoji, gName) => `${gEmoji}${gName} 接它 → 完美`,
-      cardCounterShort: (cEmoji, cName) => `💧?`,
+      cardCounterShort: (cEmoji, cName) => `${cEmoji}${cName}剋·普通`,
+      cardGenShort: (gEmoji, gName) => `${gEmoji}${gName}接·完美`,
       dialIdleHint: "點一張卡片，這裡會直接告訴你派誰",
       dialCounterTag: "剋",
       dialGenTag: "生",
@@ -106,7 +107,7 @@
       settleStatsPerfect: "完美解決",
       settleStatsNormal: "普通解決",
       settleStatsGags: "解鎖吐槽",
-      tierNames: ["艙壁與折疊餐桌", "熱水機與泡麵櫃", "烤地瓜爐與吊燈", "圓舷窗與五人乾杯"],
+      tierNames: ["艙壁與摺疊桌", "熱水機與泡麵櫃", "烤地瓜爐與吊燈", "觀星窗與五人乾杯"],
       settleQuotes: [
         "「至少有桌子能蹲著泡麵了…明天再繼續贖吧！」",
         "「泡麵櫃補滿啦！終於不用跟隔壁借熱水！」",
@@ -114,7 +115,7 @@
         "「觀星窗亮了！五人乾杯，這才像我們的家！」",
       ],
       fakeAdBtn: "📺 看 10 秒火星房仲廣告 → 免費補滿全套家具",
-      fakeAdDone: "✅ 已補滿全套家具，泡麵廚房 100% 完工！",
+      fakeAdDone: "✅ 已補滿全套家具（100% 完工！）",
       fakeAdTitle: "贊助插播：火星黑心房仲",
       fakeAdSub: "原型測試用假廣告（未接任何 SDK）",
       fakeAdHeadline: "火星帝寶膠囊艙 0 元交屋！",
@@ -126,22 +127,22 @@
       copiedToast: "已複製戰績文字，可直接貼上分享！",
       replayBtn: "再玩一局（保留圖鑑收集）",
       shareTemplate: (pct, gags, totalGags, perfects, normals, adUsed) =>
-        `我在《火星塞車中：五行贖船大作戰》第1關贖回了「零重力泡麵廚房艙」！\n房間完整度：${pct}%${adUsed ? "（含房仲贊助補滿）" : ""}｜完美解決 ${perfects} 次｜普通解決 ${normals} 次｜翻車吐槽收集：${gags}/${totalGags} 則。\n字超大超好讀，故意派錯看吐槽笑到停不下來 😂`,
+        `我在《火星塞車中：五行贖船大作戰》第1關贖回了「無重力泡麵廚房艙」！\n房間完整度：${pct}%${adUsed ? "（含房仲贊助補滿）" : ""}｜完美解決 ${perfects} 次｜普通解決 ${normals} 次｜翻車吐槽收集：${gags}/${totalGags} 則。\n字超大超好讀，故意派錯看吐槽笑到停不下來 😂`,
       clashTemplates: {
         g_clash_1: {
           title: "經典內鬨：現場互嗆大會",
           line: (a, b) => `${a} 和 ${b} 一見面就互剋開吵！火星鄰居無奈自己收尾，還塞給他們一點同情材料。`,
         },
         g_clash_2: {
-          title: "雙人翻車：隊內拆台實錄",
+          title: "雙人翻車：隊友互相扯後腿",
           line: (a, b) => `「隊長你故意的吧！」${a} 把 ${b} 的工具反過來用，現場直接翻車但笑料滿分！`,
         },
       },
       cards: [
         {
           id: "c1", element: "fire", kind: "comedy",
-          line: "鄰居拿噴射引擎烤香腸，濃煙快燻死全層！",
-          grumbles: ["鄰居喊：「我的起司腸要變黑炭啦！」", "鄰居喊：「煙飄進管理室，母船不保啦！」"],
+          line: "鄰居拿噴射引擎烤香腸，濃煙快燻死整層樓！",
+          grumbles: ["鄰居喊：「我的起司香腸要烤成黑炭啦！」", "鄰居喊：「煙飄進管理室，母船不保啦！」"],
           lines: {
             perfect: "大土拿紅土爐收走廢熱順便烤出黃金地瓜，鄰居開心到加碼送家具！",
             counter: "阿水一管冷水柱直接澆熄引擎！香腸全泡湯了，但總算能呼吸了。",
@@ -171,8 +172,8 @@
           lines: {
             perfect: "小木把滲水導去溫室自動灌溉，連管線旁的雜草都開出花來！",
             counter: "大土搬來乾燥紅土沙包快速吸水築堤，走廊總算止滑了。",
-            super: "雙人相生接力把漏水變成自動水耕系統，全層居民鼓掌叫好！",
-            harmony: "隊員輪流疏導冷氣並補丁，成功保住走廊乾爽。",
+            super: "雙人相生接力把漏水變成自動水耕系統，整層樓鄰居拍手叫好！",
+            harmony: "隊員輪流疏導冷氣並把破洞補好，成功保住走廊乾爽。",
             gag: "老火一噴槍下去，整條走廊蒸氣爆開，直接變成免費火星三溫暖！",
           },
           gagTitle: "免費走廊三溫暖",
@@ -180,11 +181,11 @@
         {
           id: "c4", element: "earth", kind: "comedy",
           line: "屁孩堆三公尺紅土沙雕，堵死母船出口！",
-          grumbles: ["少年喊：「別亂撞！網美牆我雕兩小時！」", "警衛喊：「母船不移出去要貼罰單啦！」"],
+          grumbles: ["少年喊：「別亂撞！網美牆我雕兩小時！」", "警衛喊：「母船不移出去要開罰單啦！」"],
           lines: {
             perfect: "阿金掃描沙雕成分煉出高純度金屬支架，剛好拿來修母船！",
             counter: "小木種下速生藤蔓穩固邊坡並清出通道，網美牆也保住了。",
-            super: "大土與阿金雙人連攜，把土牆改造成超穩防風拱門，還上了火星熱搜！",
+            super: "大土與阿金雙人連攜，把土牆改造成超穩防風拱門，還變成火星超夯打卡點！",
             harmony: "兩人邊拍影片邊搬土，和平清空停機坪通道。",
             gag: "阿水拿水管想沖平沙雕，結果紅泥巴噴滿頭盔，直接做完泥漿 SPA！",
           },
@@ -201,7 +202,7 @@
             harmony: "兩位隊員協力理順藤蔓，咖啡機終於得救了。",
             gag: "阿水順手幫通風口澆水，海帶瞬間暴長三公尺，還會自己拍門抗議！",
           },
-          gagTitle: "海帶暴風成長",
+          gagTitle: "海帶一夜長爆",
         },
         {
           id: "c6", element: "fire", kind: "crisis",
@@ -210,19 +211,19 @@
           lines: {
             perfect: "大土貼上隔熱陶瓷土板穩穩吸熱導流，配電箱平安降溫！",
             counter: "阿水噴射冷卻霧氣瞬間滅掉火花，Wi-Fi 燈號恢復滿格綠燈。",
-            super: "雙人相生建立散熱迴路，順便把全區網速升到滿格！",
+            super: "雙人相生建立散熱迴路，順便把全區訊號升到滿格！",
             harmony: "兩人用臨時跳線分散負荷，總算保住大家的追劇之夜。",
-            gag: "老火想「以火攻火」重啟總閘，結果電箱順便烤熟了兩片焦吐司！",
+            gag: "老火想「以火攻火」重開總開關，結果電箱順便烤熟了兩片焦吐司！",
           },
           gagTitle: "以火攻火烤吐司",
         },
         {
           id: "c7", element: "metal", kind: "comedy",
           line: "隔壁重金屬樂團半夜狂敲，寶寶要醒了！",
-          grumbles: ["爸媽哭：「寶寶眼睛才剛閉上五秒…」", "爸媽怒：「再敲大鼓就把音箱丟進軌道！」"],
+          grumbles: ["爸媽哭：「寶寶眼睛才剛閉上五秒…」", "爸媽怒：「再敲大鼓就把喇叭丟進軌道！」"],
           lines: {
             perfect: "阿水架起水幕隔音簾把音波全吸光，雙胞胎一覺睡到天亮！",
-            counter: "老火熱融軟化過緊的鼓架鎖扣，吉他音箱瞬間降噪。",
+            counter: "老火熱融軟化過緊的鼓架鎖扣，吉他擴大機瞬間安靜下來。",
             super: "雙人相生把震動轉成微弱發電，樂團還開心改練輕爵士！",
             harmony: "兩人用緩衝墊與好聲相勸，總算讓雙方握手言和。",
             gag: "阿金大喊「我最懂金屬！」衝進去搶過吉他，自己飆了一段超響 Solo！",
@@ -232,12 +233,12 @@
         {
           id: "c8", element: "water", kind: "comedy",
           line: "火星唯一珍奶店爆管，黑糖珍珠淹滿走廊！",
-          grumbles: ["店員哭：「地球空運波霸全跑光啦！」", "排隊客喊：「我鞋子黏在地板上啦！」"],
+          grumbles: ["店員哭：「地球空運波霸全跑光啦！」", "客人喊：「我鞋子黏在地板上啦！」"],
           lines: {
             perfect: "小木把黑糖珍珠回收做成溫室肥料，店員感動奉上五杯大杯！",
-            counter: "大土秒速架起紅土圍堰止住珍珠洪流，大家的鞋子保住了。",
+            counter: "大土飛快堆起紅土小堤防擋住珍珠洪流，大家的鞋子保住了。",
             super: "雙人神技把珍珠過濾分類，現場辦起火星珍珠免費續杯！",
-            harmony: "兩位隊員聯手舀完黑糖海嘯，雖然黏呼呼但超有成就感。",
+            harmony: "兩位隊員聯手舀完黑糖海嘯，雖然黏踢踢但超有成就感。",
             gag: "阿金拿扳手敲了兩下珍珠桶，噴出的黑糖直接把頭盔塗成焦糖布丁！",
           },
           gagTitle: "焦糖風味頭盔",
@@ -258,6 +259,8 @@
       helperTitle: "Quick Cheat Guide",
       dialCounterPill: (cEmoji, cName) => `${cEmoji}${cName} counters → OK`,
       dialGenPill: (gEmoji, gName) => `${gEmoji}${gName} absorbs → Perfect`,
+      cardCounterShort: (cEmoji, cName) => `${cEmoji}${cName}·OK`,
+      cardGenShort: (gEmoji, gName) => `${gEmoji}${gName}·Perfect`,
       dialIdleHint: "Tap any card for big hints",
       dialCounterTag: "C",
       dialGenTag: "G",
@@ -1019,8 +1022,8 @@
 
         // Show inline plain-language 生/剋 pills right inside the card so tired eyes never have to squint!
         const cheatHtml = `<div class="card-cheat-row">
-          <span class="card-cheat-pill is-cnt">${t().dialCounterPill(ELEMENT_META[cEl].emoji, t().elements[cEl])}</span>
-          <span class="card-cheat-pill is-gen">${t().dialGenPill(ELEMENT_META[gEl].emoji, t().elements[gEl])}</span>
+          <span class="card-cheat-pill is-cnt">${t().cardCounterShort(ELEMENT_META[cEl].emoji, t().elements[cEl])}</span>
+          <span class="card-cheat-pill is-gen">${t().cardGenShort(ELEMENT_META[gEl].emoji, t().elements[gEl])}</span>
         </div>`;
 
         const tutHintHtml = tut ? `<div class="card-tut-hint">${tut.cardHint}</div>` : "";
