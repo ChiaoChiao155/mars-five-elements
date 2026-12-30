@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>火星塞車中：五行贖船大作戰</title>
-  <meta name="description" content="五名金木水火土太空人被困在人滿為患的火星扣留場，靠五行相生相剋解決日常荒謬問題，贖回無重力泡麵廚房艙！" />
+  <meta name="description" content="五名金木水火土太空人被困在人滿為患的火星扣留場，靠五行相生相剋解決日常荒謬問題，依序贖回無重力泡麵廚房艙與火星景觀熱水澡堂艙！" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <main class="app-shell" id="app-shell">
     <h1 class="header-brand">火星塞車中：五行贖船大作戰</h1>
 
-    <!-- Compact Top Meta Bar (intentionally kept small per user feedback) -->
-    <header class="game-header">
+    <!-- Compact Top Meta Bar (intentionally kept small) -->
+    <header class="game-header" id="game-header">
       <div class="progress-box">
         <div class="progress-top">
-          <span class="progress-label" id="room-short-label">泡麵廚房</span>
+          <span class="progress-label" id="room-short-label">1關·泡麵廚房</span>
           <span class="progress-nums" id="room-tier-label">家具 1/4</span>
         </div>
         <div class="progress-track" aria-label="Room progress">
@@ -36,8 +36,8 @@
       </div>
     </header>
 
-    <!-- High-Contrast Wuxing Dial + Plain-Language Big Helper -->
-    <section class="wuxing-bar" aria-label="Five-Element dial and plain-language hints">
+    <!-- High-Contrast Wuxing Dial + Helper Panel (Enlarged in Stage 2) -->
+    <section class="wuxing-bar" id="wuxing-bar" aria-label="Five-Element dial and hints">
       <div class="wuxing-dial-box">
         <div class="wuxing-svg-wrap" id="wuxing-svg-wrap"></div>
       </div>
@@ -51,7 +51,7 @@
       </div>
     </section>
 
-    <!-- Active Problem Cards (1 during tutorial 1-3, max 2 from card 4) -->
+    <!-- Active Problem Cards (Stage 1: 1→2 cards; Stage 2: 2→occasionally 3 cards) -->
     <section class="cards-zone" id="cards-zone" aria-label="Active Mars resident problems"></section>
 
     <!-- Unified Action Bar: Big Status + Big Confirm Dispatch Button -->
@@ -60,17 +60,17 @@
       <button type="button" class="dispatch-btn" id="dispatch-btn" disabled>🚀 出發</button>
     </div>
 
-    <!-- Bottom 5 Crew Dock (Enlarged Touch Targets & Names) -->
+    <!-- Bottom 5 Crew Dock (Enlarged Touch Targets & Cooldown Numbers) -->
     <nav class="crew-dock" id="crew-dock" aria-label="Five-Element astronauts"></nav>
   </main>
 
-  <!-- Top-Edge Flash Banner (for Ordinary Solve — non-blocking, keeps pace moving!) -->
+  <!-- Top-Edge Flash Banner (Ordinary Solve — strictly above Wuxing dial, never covers dial or cards!) -->
   <div class="edge-flash-layer" id="edge-flash-layer" aria-live="polite"></div>
 
   <!-- Copy Confirmation Toast Layer -->
   <div class="toast-layer" id="toast-layer" aria-live="polite"></div>
 
-  <!-- BIG Center Result Overlay (Perfect & Backfire ONLY: 4s auto-continue ring, tap anywhere to continue, background queue visible & patience frozen) -->
+  <!-- BIG Center Result Overlay (Perfect & Backfire ONLY: 4s ring, tap anywhere, background queue still slides in while patience is FROZEN) -->
   <div class="overlay is-result-backdrop hidden" id="result-overlay" role="dialog" aria-modal="true" aria-labelledby="result-title">
     <div class="result-card" id="result-card">
       <div class="result-badge-row" id="result-badge-row"></div>
@@ -92,6 +92,18 @@
     </div>
   </div>
 
+  <!-- Stage 2 One-Time Plain-Language Combo Opportunity Intro Overlay -->
+  <div class="overlay hidden" id="combo-intro-overlay" role="dialog" aria-modal="true" aria-labelledby="combo-intro-title">
+    <div class="result-card is-perfect">
+      <div class="combo-intro-icon" aria-hidden="true">⚡</div>
+      <h2 class="result-title" id="combo-intro-title"></h2>
+      <div class="result-gag-box">
+        <p class="result-gag-text" id="combo-intro-body"></p>
+      </div>
+      <button type="button" class="primary-btn" id="combo-intro-btn"></button>
+    </div>
+  </div>
+
   <!-- Opening Intro Overlay -->
   <div class="overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <div class="modal-card">
@@ -103,10 +115,11 @@
       <p class="modal-sub" id="intro-desc" style="margin:0;"></p>
       <div class="intro-motto" id="intro-motto"></div>
       <button type="button" class="primary-btn" id="start-btn">🚀 開始第一關</button>
+      <button type="button" class="secondary-btn" id="start-s2-btn">⚡ 直接挑戰第二關（熱水澡堂）</button>
     </div>
   </div>
 
-  <!-- Settlement Overlay (Room #1 Assembly) -->
+  <!-- Settlement Overlay (Room #1 & Room #2 Assembly + Multi-Room Progress) -->
   <div class="overlay hidden" id="settle-overlay" role="dialog" aria-modal="true" aria-labelledby="settle-title">
     <div class="modal-card">
       <div>
@@ -115,6 +128,7 @@
       </div>
       <div class="room-stage" id="room-svg-wrap"></div>
       <div class="tier-chips" id="tier-chips"></div>
+      <div class="ship-rooms-strip hidden" id="ship-rooms-strip"></div>
       <div class="intro-motto" id="settle-quote"></div>
       <div class="stat-grid">
         <div class="stat-box">
@@ -126,16 +140,20 @@
           <div class="stat-lbl" id="stat-normal-lbl"></div>
         </div>
         <div class="stat-box">
-          <div class="stat-num" id="stat-gags-val">0/10</div>
+          <div class="stat-num" id="stat-gags-val">0/19</div>
           <div class="stat-lbl" id="stat-gags-lbl"></div>
         </div>
       </div>
       <button type="button" class="ad-btn" id="fake-ad-btn"></button>
+      <button type="button" class="primary-btn hidden" id="next-stage-btn"></button>
       <div class="btn-row-2">
         <button type="button" class="secondary-btn" id="settle-gags-btn"></button>
         <button type="button" class="secondary-btn" id="copy-share-btn"></button>
       </div>
-      <button type="button" class="primary-btn" id="replay-btn"></button>
+      <div class="btn-row-2" id="settle-replay-row">
+        <button type="button" class="secondary-btn" id="replay-btn"></button>
+        <button type="button" class="secondary-btn hidden" id="replay-s1-btn"></button>
+      </div>
     </div>
   </div>
 
@@ -168,7 +186,7 @@
     </div>
   </div>
 
-  <!-- Fake Mars Parody Ad Overlay -->
+  <!-- Fake Mars Parody Ad Overlay (3s exact match!) -->
   <div class="overlay hidden" id="ad-overlay" role="dialog" aria-modal="true" aria-labelledby="ad-title">
     <div class="modal-card">
       <div>

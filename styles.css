@@ -270,6 +270,19 @@ button:focus-visible {
   overflow: visible;
 }
 
+/* Stage 2: Enlarged Wuxing Dial so players can deduce relationships comfortably */
+.app-shell.is-stage-2 .wuxing-dial-box {
+  width: 144px;
+  height: 144px;
+  border-width: 2.5px;
+}
+
+.app-shell.is-stage-2 .wuxing-svg-wrap,
+.app-shell.is-stage-2 .wuxing-svg {
+  width: 140px;
+  height: 140px;
+}
+
 .wx-node {
   cursor: pointer;
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -346,6 +359,18 @@ button:focus-visible {
   background: var(--info-bg);
   color: var(--info);
   border: 1px solid var(--info);
+}
+
+.wx-pill-gag {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.wx-pill-combo {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1.5px solid var(--warning);
 }
 
 .wx-pill-hint {
@@ -477,12 +502,13 @@ button:focus-visible {
 .card-kind {
   display: inline-flex;
   align-items: center;
-  font-size: 13px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: 8px;
   background: var(--secondary);
   color: var(--secondary-fg);
+  line-height: 1.2;
 }
 
 .card-kind.is-crisis {
@@ -495,15 +521,21 @@ button:focus-visible {
   color: var(--warning);
 }
 
+.card-kind.is-combo {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1.5px solid var(--warning);
+}
+
 .card-selected-badge {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 900;
   color: var(--primary);
   white-space: nowrap;
 }
 
 .card-unselected-hint {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--muted);
   white-space: nowrap;
@@ -514,10 +546,10 @@ button:focus-visible {
   font-size: 18px;
   font-weight: 800;
   color: var(--text);
-  line-height: 1.46;
+  line-height: 1.44;
 }
 
-/* Plain-language inline 生/剋 cheat pills right inside the card */
+/* Plain-language inline 生/剋 cheat pills right inside the card (Stage 1) */
 .card-cheat-row {
   display: flex;
   flex-wrap: wrap;
@@ -543,6 +575,75 @@ button:focus-visible {
 .card-cheat-pill.is-gen {
   background: var(--success-bg);
   color: var(--success);
+}
+
+.card-cheat-pill.is-gag {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Stage 2 Directional Clue Line (relationship direction only, no answer spoilers) */
+.card-clue-line {
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* Stage 2 Resident Patience Bar with Explicit Label ("耐心") */
+.patience-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 1px;
+}
+
+.patience-label {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.patience-track {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.patience-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--success);
+  transition: width 0.14s linear, background-color 0.2s ease;
+}
+
+.patience-fill.is-warn {
+  background: var(--warning);
+}
+
+.patience-fill.is-low {
+  background: var(--danger);
+}
+
+.patience-expired-tag {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 900;
+  white-space: nowrap;
 }
 
 .card-tut-hint {
@@ -641,7 +742,7 @@ button:focus-visible {
   opacity: 0.72;
 }
 
-/* Bottom Crew Dock — Enlarged Names & Easy One-Hand Tapping */
+/* Bottom Crew Dock — Enlarged Names, Tags & Cooldown Seconds */
 .crew-dock {
   flex-shrink: 0;
   display: grid;
@@ -698,7 +799,7 @@ button:focus-visible {
 .crew-btn.is-cooldown .crew-helmet,
 .crew-btn.is-cooldown .crew-name,
 .crew-btn.is-cooldown .crew-el {
-  opacity: 0.36;
+  opacity: 0.32;
 }
 
 .crew-badge-tag {
@@ -710,7 +811,7 @@ button:focus-visible {
   border-radius: 7px;
   background: var(--success-bg);
   color: var(--success);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   white-space: nowrap;
   z-index: 3;
@@ -771,14 +872,15 @@ button:focus-visible {
 .cd-text {
   position: relative;
   z-index: 2;
-  padding: 3px 7px;
-  border-radius: 8px;
+  padding: 3px 8px;
+  border-radius: 9px;
   background: var(--card-elevated);
-  border: 1.5px solid var(--border-strong);
-  font-size: 14px;
+  border: 2px solid var(--border-strong);
+  font-size: 17px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   color: var(--text);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Pointer Drag Ghost */
@@ -800,37 +902,38 @@ button:focus-visible {
   transform: translate(-50%, -65%) scale(1.06);
 }
 
-/* Top-Edge Flash Banner (Ordinary Solve — non-blocking, preserves pace) */
+/* Top-Edge Flash Banner (Ordinary Solve — strictly above Wuxing dial, never covers dial or cards!) */
 .edge-flash-layer {
   position: fixed;
   left: 50%;
-  top: 44px;
+  top: 2px;
   transform: translateX(-50%);
-  width: min(94vw, 440px);
+  width: min(96vw, 460px);
   pointer-events: none;
   z-index: 65;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .edge-flash-banner {
   width: 100%;
+  height: 34px;
   background: var(--card-elevated);
-  border: 2.5px solid var(--info);
-  border-radius: 14px;
-  padding: 9px 14px;
+  border: 2px solid var(--info);
+  border-radius: 11px;
+  padding: 0 11px;
   box-shadow: var(--shadow-md);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   animation: edgeFlash 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .edge-flash-title {
   flex-shrink: 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 900;
   color: var(--info);
   white-space: nowrap;
@@ -839,14 +942,13 @@ button:focus-visible {
 .edge-flash-line {
   flex: 1;
   min-width: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--text);
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-height: 1.2;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Copy toast */
@@ -874,6 +976,10 @@ button:focus-visible {
   font-size: 15px;
   font-weight: 900;
   animation: toastPop 1.5s ease forwards;
+}
+
+.hidden {
+  display: none !important;
 }
 
 /* Overlays */
@@ -919,6 +1025,11 @@ button:focus-visible {
 
 .result-card.is-perfect { border-color: var(--warning); }
 .result-card.is-gag     { border-color: var(--danger); }
+
+.combo-intro-icon {
+  font-size: 42px;
+  line-height: 1;
+}
 
 .result-badge-row {
   display: flex;
@@ -970,6 +1081,7 @@ button:focus-visible {
   line-height: 1.55;
   color: var(--text);
   text-align: left;
+  white-space: pre-line;
 }
 
 .result-unlock-pill {
@@ -1130,6 +1242,34 @@ button:focus-visible {
   text-align: center;
 }
 
+/* Multi-room persistent progress strip in Settlement */
+.ship-rooms-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.ship-room-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ship-room-badge.is-done {
+  background: var(--info-bg);
+  border-color: var(--info);
+  color: var(--info);
+}
+
 .primary-btn {
   width: 100%;
   min-height: 48px;
@@ -1185,6 +1325,10 @@ button:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.btn-row-2.is-single {
+  grid-template-columns: 1fr;
 }
 
 .tier-chips {
@@ -1243,6 +1387,14 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.gag-section-title {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--primary);
+  padding-left: 2px;
 }
 
 .gag-item {
@@ -1342,10 +1494,10 @@ button:focus-visible {
 }
 
 @keyframes edgeFlash {
-  0%   { opacity: 0; transform: translateY(-14px) scale(0.96); }
+  0%   { opacity: 0; transform: translateY(-12px) scale(0.96); }
   12%  { opacity: 1; transform: translateY(0) scale(1); }
   80%  { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+  100% { opacity: 0; transform: translateY(-8px) scale(0.97); }
 }
 
 @keyframes modalRise {
@@ -1358,32 +1510,40 @@ button:focus-visible {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Compact short mobile screens (e.g., 360x667 iPhone SE) — keeps 17px card line & 2 cards fitting cleanly */
+/* Compact short mobile screens (e.g., 375x635 iPhone Chrome / 360x667 SE) */
 @media (max-height: 740px) {
   .game-header { padding: 4px 0 3px; }
   .wuxing-bar { padding: 6px 8px; margin-bottom: 6px; gap: 8px; }
   .wuxing-dial-box { width: 108px; height: 108px; }
   .wuxing-svg-wrap, .wuxing-svg { width: 104px; height: 104px; }
+  .app-shell.is-stage-2 .wuxing-dial-box { width: 124px; height: 124px; }
+  .app-shell.is-stage-2 .wuxing-svg-wrap,
+  .app-shell.is-stage-2 .wuxing-svg { width: 120px; height: 120px; }
   .helper-panel { gap: 4px; }
   .wx-pill { padding: 3px 8px; font-size: 14px; }
-  .tut-banner { padding: 3px 7px; font-size: 13px; }
+  .tut-banner { padding: 3px 7px; font-size: 13.5px; }
   .cards-zone { gap: 7px; }
   .problem-card { padding: 9px 10px; gap: 9px; }
   .card-el-col { width: 68px; padding: 5px 3px; }
   .card-el-emoji { font-size: 28px; }
   .card-el-name { font-size: 22px; }
   .card-body { gap: 4px; }
+  .card-kind { font-size: 14px; padding: 2px 8px; }
+  .card-selected-badge, .card-unselected-hint { font-size: 14px; }
   .card-line { font-size: 17px; line-height: 1.38; }
-  .card-cheat-pill { padding: 2px 7px; font-size: 13px; }
-  .card-tut-hint { padding: 3px 7px; font-size: 13px; }
+  .card-cheat-pill { padding: 2px 7px; font-size: 14px; }
+  .card-clue-line { padding: 3px 8px; font-size: 14px; }
+  .patience-label { font-size: 13.5px; }
+  .card-tut-hint { padding: 3px 7px; font-size: 13.5px; }
   .dispatch-bar { padding: 4px 0 3px; }
-  .dispatch-status { min-height: 42px; padding: 5px 8px; font-size: 13px; }
+  .dispatch-status { min-height: 42px; padding: 5px 8px; font-size: 13.5px; }
   .dispatch-btn { height: 44px; min-width: 108px; font-size: 16px; }
   .crew-dock { padding: 3px 0 6px; gap: 5px; }
   .crew-btn { min-height: 90px; padding: 5px 2px 4px; }
   .crew-helmet { width: 36px; height: 36px; }
   .crew-name { font-size: 14px; }
   .crew-el { font-size: 13px; }
+  .cd-text { font-size: 16px; padding: 2px 7px; }
 }
 
 @media (max-width: 370px) {

@@ -15,72 +15,131 @@
   };
 
   const CREW_ORDER = ["metal", "wood", "water", "fire", "earth"];
-  // 1: c1(fire, Counter) -> 2: c5(wood, Generate) -> 3: c2(metal, Backfire Gag) -> 4+5: c4(earth, Duo tip)+c3(water) -> 6..8
-  const STAGE_ORDER = ["c1", "c5", "c2", "c4", "c3", "c6", "c7", "c8"];
+  const STAGE_CONFIG = {
+    1: {
+      order: ["c1", "c5", "c2", "c4", "c3", "c6", "c7", "c8"],
+      targetParts: 20,
+      tierThresholds: [0, 10, 15, 20],
+      rushAt: [],
+      usePatience: false,
+    },
+    2: {
+      order: ["s2_c1", "s2_c2", "s2_c3", "s2_c4", "s2_c5", "s2_c6", "s2_c7", "s2_c8", "s2_c9"],
+      targetParts: 24,
+      tierThresholds: [0, 12, 18, 24],
+      rushAt: [2, 5], // Occasionally 3 cards simultaneously during these rush windows
+      usePatience: true,
+    },
+  };
+
   const COOLDOWN_SEC = 3.0;
   const RESULT_AUTO_MS = 4000;
   const RING_CIRCUMFERENCE = 94.25;
   const GRUMBLE_1_SEC = 20;
   const GRUMBLE_2_SEC = 35;
-  const TARGET_PARTS = 20;
+  const PATIENCE_MAX_SEC = 28;
+  const FAKE_AD_MS = 3000;
   const STORAGE_KEY_GAGS = "mars_wuxing_gags_v1";
+  const STORAGE_KEY_PROGRESS = "mars_wuxing_progress_v2";
 
   const I18N = {
     zh: {
       pageTitle: "火星塞車中：五行贖船大作戰",
-      roomShort: "泡麵廚房",
-      roomFull: "無重力泡麵廚房艙",
+      stageRooms: {
+        1: {
+          short: "1關·泡麵廚房",
+          shortPlain: "泡麵廚房",
+          full: "無重力泡麵廚房艙",
+          settleTitle: "第一間房贖回完成！",
+          tierNames: ["艙壁與摺疊桌", "熱水機與泡麵櫃", "烤地瓜爐與吊燈", "觀星窗與五人乾杯"],
+          settleQuotes: [
+            "「至少有桌子能蹲著泡麵了…明天再繼續贖吧！」",
+            "「泡麵櫃補滿啦！終於不用跟隔壁借熱水！」",
+            "「大土偷偷開烤地瓜爐，整座停機坪都香爆！」",
+            "「觀星窗亮了！五人乾杯，這才像我們的家！」",
+          ],
+          fakeAdDone: "✅ 已補滿全套家具（100% 完工！）",
+        },
+        2: {
+          short: "2關·熱水澡堂",
+          shortPlain: "熱水澡堂",
+          full: "火星景觀熱水澡堂艙",
+          settleTitle: "第二間房贖回完成！",
+          tierNames: ["防滑浴墊與淋浴間", "恆溫泡澡大木桶", "除霧魔鏡與毛巾架", "夕陽景觀窗與小鴨"],
+          settleQuotes: [
+            "「至少有熱水蓮蓬頭能沖掉一身紅土了！」",
+            "「大木桶一泡下去，五個人差點直接睡著！」",
+            "「熱呼呼毛巾包頭，火星冬天也沒在怕啦！」",
+            "「看火星夕陽泡湯配小黃鴨，這根本五星級母船！」",
+          ],
+          fakeAdDone: "✅ 已補滿全套澡堂（100% 完工！）",
+        },
+      },
       tierCounter: (tier) => `家具 ${tier}/4`,
       gagBtnLabel: "吐槽",
       introTitle: "火星塞車中：五行贖船大作戰",
       introSub: "地球太冷逃來火星，結果停機坪早就人滿為患。",
-      introDesc: "母船被扣留準備拆零件！幫火星鄰居處理鳥事，把第一間房贖回來。",
-      introMotto: "「前 3 題帶你輕鬆上手，不用背五行表、看卡片提示就能玩！」",
-      startBtn: "開始第一關",
+      introDesc: "母船被扣留準備拆零件！幫火星鄰居處理鳥事，依序贖回「泡麵廚房」與「熱水澡堂」。",
+      introMotto: "「第 1 關手把手輕鬆上手，第 2 關看放大五行盤自己推，兩關連玩約 5 分鐘！」",
+      startBtn: "開始第一關（泡麵廚房）",
+      startS2Btn: "⚡ 直接挑戰第二關（熱水澡堂）",
       helperTitle: "照這裡派人",
+      helperTitleS2: "看圓盤自己推",
       dialCounterPill: (cEmoji, cName) => `${cEmoji}${cName} 剋它 → 普通`,
       dialGenPill: (gEmoji, gName) => `${gEmoji}${gName} 接它 → 完美`,
+      dialGagPill: (emoji, name) => `😂 故意派 ${emoji}${name} → 看吐槽`,
       cardCounterShort: (cEmoji, cName) => `${cEmoji}${cName}剋·普通`,
       cardGenShort: (gEmoji, gName) => `${gEmoji}${gName}接·完美`,
-      dialIdleHint: "點一張卡片，這裡會直接告訴你派誰",
+      cardGagShort: (emoji, name) => `😂 派${emoji}${name}看翻車`,
+      s2RuleGen: "🟢 綠箭頭順推 → 完美",
+      s2RuleCnt: "🔵 藍箭頭指向 → 普通",
+      s2ComboBanner: "⚡ 連攜：選 2 位綠箭頭隊員",
+      dialIdleHint: "點一張卡片，這裡會顯示提示",
       dialCounterTag: "剋",
       dialGenTag: "生",
       wxGuideTitle: "五行怎麼看？（超白話版）",
-      wxGuideSub: "完全不用背表！卡片上跟左上圓盤都會直接幫你標好：",
-      wxGuideGenLabel: "🟢 綠色「生／接它」→ 🌟 完美解決",
-      wxGuideCntLabel: "🔵 藍色「剋它」→ ✅ 普通解決",
+      wxGuideSub: "不用背口訣，看圓盤箭頭方向就能推：",
+      wxGuideGenLabel: "🟢 順著綠箭頭（它生誰）→ 🌟 完美解決",
+      wxGuideCntLabel: "🔵 看藍箭頭指過來（誰剋它）→ ✅ 普通解決",
       wxGuideGagLabel: "😂 派錯也不會輸，反而解鎖爆笑翻車吐槽！",
-      wxGuideDuoLabel: "⚡ 第 4 題後可選 2 位相生隊友連攜（進階、不強迫）",
+      wxGuideDuoLabel: "⚡ 連攜機會：選 2 位綠箭頭相連隊員一起出發，拿更多家具！",
       wxGuideClose: "懂了，繼續玩",
       tut1Banner: "教學 1/3：點發光的 💧阿水 → 出發（相剋）",
-      tut1CardHint: "💡 點下方發光的 💧阿水，再按「出發」",
+      tut1CardHint: "💡 先學「相剋」：點下方發光的 💧阿水，再按「出發」",
       tut2Banner: "教學 2/3：點發光的 🔥老火 → 出發（相生完美）",
-      tut2CardHint: "💡 點下方發光的 🔥老火，看完美轉化！",
+      tut2CardHint: "💡 再學「相生」：點下方發光的 🔥老火，看完美轉化！",
       tut3Banner: "教學 3/3：故意點 🌱小木 → 看翻車吐槽！",
-      tut3CardHint: "💡 故意派發光的 🌱小木 試試翻車笑料",
-      tutDuoBanner: "進階教學（僅一次）：可點 🪨大土＋⚙️阿金 連攜",
-      tutDuoCardHint: "⚡ 可點 🪨大土＋⚙️阿金 體驗連攜（單派 1 人也 OK）",
+      tut3CardHint: "💡 故意派發光的 🌱小木，解鎖第一則翻車笑料",
+      tutDuoBanner: "雙人連攜體驗：可點 🪨大土＋⚙️阿金 一起出發",
+      tutDuoCardHint: "⚡ 可點 🪨大土＋⚙️阿金 試試雙人連攜（單派 1 人也 OK）",
       tutBadge: "教學",
-      advBadge: "進階體驗",
+      comboBadge: "⚡ 連攜機會",
       kindComedy: "日常荒謬",
       kindCrisis: "科幻危機",
       selectedBadge: "✓ 已選中",
       tapToSelect: "點此選擇",
+      patienceLabel: "耐心",
+      patienceExpiredTag: "耐心耗盡",
+      patiencePenaltyNote: "（居民等太久少給 1 件材料）",
       emptyWaiting: "下一位火星鄰居正在敲門…",
       tutGlowTag: "點我",
-      synergyBadge: "相生",
+      synergyBadge: "連攜",
       dispatchBtnIdle: "🚀 出發",
       dispatchBtnOne: (c) => `🚀 派${c}`,
       dispatchBtnDuo: "⚡ 雙人出發",
       statusNoCard: "先點選一張問題卡",
       statusPickCrewSolo: "點 1 位隊員 → 按「出發」",
       statusPickCrewFree: "點 1 位隊員 → 出發（可選 2 人）",
+      statusPickCrewS2Basic: "看上方圓盤選隊員 → 按「出發」",
       statusReadySolo: (c) => `已選 ${c}，按右側「出發」`,
       statusReadyDuoGood: (a, b) => `⚡ 雙人連攜：${a}＋${b}`,
       statusReadyDuoClash: (a, b) => `💥 互剋注意：${a}×${b}（會翻車）`,
       resultContinue: "點任意處立即繼續",
       resultFinish: "點任意處看新房間！",
       resultNewGag: "📖 新收錄進「翻車吐槽圖鑑」！",
+      comboIntroTitle: "新機會：⚡ 連攜機會！",
+      comboIntroBody: "看到標有「⚡ 連攜機會」的任務卡時：\n選 2 位「綠箭頭相連」的隊員一起出發，就能觸發雙人連攜，多拿一筆家具材料！\n（只派 1 人也完全可以，不會輸喔！）",
+      comboIntroBtn: "👍 懂了，開工！",
       elements: { metal: "金", wood: "木", water: "水", fire: "火", earth: "土" },
       crew: {
         metal: { name: "阿金" },
@@ -93,41 +152,44 @@
         perfect_solo:  { label: "🌟 完美解決", parts: 3, cls: "is-perfect" },
         counter_solo:  { label: "✅ 普通解決", parts: 2, cls: "is-counter" },
         super_combo:   { label: "⚡ 完美解決（雙人連攜）", parts: 4, cls: "is-perfect" },
+        combo_jackpot: { label: "⚡ 連攜大成功！", parts: 5, cls: "is-perfect" },
         harmony_combo: { label: "🤝 普通解決（雙人協力）", parts: 3, cls: "is-counter" },
         same_gag:      { label: "😂 翻車", parts: 1, cls: "is-gag" },
         backfire_gag:  { label: "😂 翻車", parts: 1, cls: "is-gag" },
         clash_gag:     { label: "💥 翻車（隊友互剋）", parts: 1, cls: "is-gag" },
       },
       gagTitle: "翻車吐槽圖鑑",
-      gagSub: (n, total) => `已收集 ${n} / ${total} 則隊員黑歷史（重玩會保留）`,
+      gagSub: (n, total) => `已收集 ${n} / ${total} 則隊員黑歷史（跨關與重玩皆保留）`,
+      gagSec1: "第一關：泡麵廚房艙",
+      gagSec2: "第二關：熱水澡堂艙",
+      gagSecClash: "雙人互剋名場面",
       gagLockedTitle: "尚未解鎖",
       gagLockedHint: "試著派錯屬性，或讓互剋隊友同組出任務！",
-      settleTitle: "第一間房贖回完成！",
       settleSub: (tier, pct) => `家具解鎖 ${tier}/4｜房間完整度 ${pct}%`,
       settleStatsPerfect: "完美解決",
       settleStatsNormal: "普通解決",
-      settleStatsGags: "解鎖吐槽",
-      tierNames: ["艙壁與摺疊桌", "熱水機與泡麵櫃", "烤地瓜爐與吊燈", "觀星窗與五人乾杯"],
-      settleQuotes: [
-        "「至少有桌子能蹲著泡麵了…明天再繼續贖吧！」",
-        "「泡麵櫃補滿啦！終於不用跟隔壁借熱水！」",
-        "「大土偷偷開烤地瓜爐，整座停機坪都香爆！」",
-        "「觀星窗亮了！五人乾杯，這才像我們的家！」",
-      ],
-      fakeAdBtn: "📺 看 10 秒火星房仲廣告 → 免費補滿全套家具",
-      fakeAdDone: "✅ 已補滿全套家具（100% 完工！）",
+      settleStatsGags: "累積吐槽",
+      shipRoomStatus: (name, unlocked, pct) => (unlocked ? `✓ ${name} ${pct}%` : `○ ${name} 未贖回`),
+      fakeAdBtn: "📺 看 3 秒火星房仲廣告 → 免費補滿全套家具",
       fakeAdTitle: "贊助插播：火星黑心房仲",
       fakeAdSub: "原型測試用假廣告（未接任何 SDK）",
       fakeAdHeadline: "火星帝寶膠囊艙 0 元交屋！",
-      fakeAdCopy: "買馬桶送氧氣管，再送鄰居半夜重金屬搖滾體驗券！只要 3 秒就能補滿房間家具！",
+      fakeAdCopy: "買馬桶送氧氣管，再送鄰居半夜重金屬搖滾體驗券！看完 3 秒立刻補滿房間家具！",
       fakeAdWait: (s) => `廣告播放中… ${s}s`,
       fakeAdClaim: "領取全套家具！",
+      nextStageBtn: "🚀 繼續第二關：贖回熱水澡堂！",
       viewGagsBtn: "查看吐槽圖鑑",
       copyShareBtn: "複製戰績分享",
       copiedToast: "已複製戰績文字，可直接貼上分享！",
-      replayBtn: "再玩一局（保留圖鑑收集）",
-      shareTemplate: (pct, gags, totalGags, perfects, normals, adUsed) =>
-        `我在《火星塞車中：五行贖船大作戰》第1關贖回了「無重力泡麵廚房艙」！\n房間完整度：${pct}%${adUsed ? "（含房仲贊助補滿）" : ""}｜完美解決 ${perfects} 次｜普通解決 ${normals} 次｜翻車吐槽收集：${gags}/${totalGags} 則。\n字超大超好讀，故意派錯看吐槽笑到停不下來 😂`,
+      replayS1Btn: "重玩第一關",
+      replayS2Btn: "再玩第二關",
+      replayKeepBtn: "重玩第一關（保留圖鑑）",
+      shareTemplate: (stage, roomFull, pct, gags, totalGags, perfects, normals, adUsed, r1Pct, r2Unlocked, r2Pct) => {
+        const roomsSummary = r2Unlocked
+          ? `已贖回艙室：泡麵廚房 ${r1Pct}% ＋ 熱水澡堂 ${r2Pct}%`
+          : `第 ${stage} 關「${roomFull}」完整度：${pct}%`;
+        return `我在《火星塞車中：五行贖船大作戰》完成第 ${stage} 關！\n${roomsSummary}${adUsed ? "（含房仲贊助補滿）" : ""}\n本關完美 ${perfects} 次｜普通 ${normals} 次｜吐槽圖鑑收集：${gags}/${totalGags} 則 😂`;
+      },
       clashTemplates: {
         g_clash_1: {
           title: "經典內鬨：現場互嗆大會",
@@ -139,8 +201,9 @@
         },
       },
       cards: [
+        // --- Stage 1 (8 cards) ---
         {
-          id: "c1", element: "fire", kind: "comedy",
+          id: "c1", stage: 1, element: "fire", kind: "comedy",
           line: "鄰居拿噴射引擎烤香腸，濃煙快燻死整層樓！",
           grumbles: ["鄰居喊：「我的起司香腸要烤成黑炭啦！」", "鄰居喊：「煙飄進管理室，母船不保啦！」"],
           lines: {
@@ -153,7 +216,7 @@
           gagTitle: "烤肉派樹精",
         },
         {
-          id: "c2", element: "metal", kind: "comedy",
+          id: "c2", stage: 1, element: "metal", kind: "comedy",
           line: "販賣機吞錢暴走，對路人狂吐鐵片！",
           grumbles: ["路人喊：「我只想買冰可樂，不要鐵片！」", "路人崩潰：「販賣機剛剛還對我比中指！」"],
           lines: {
@@ -166,7 +229,7 @@
           gagTitle: "跟機器講道理",
         },
         {
-          id: "c3", element: "water", kind: "crisis",
+          id: "c3", stage: 1, element: "water", kind: "crisis",
           line: "氧氣管凍裂狂漏水，走廊變滑冰場！",
           grumbles: ["管理員抖：「整棟樓要穿羽絨衣滑倒了！」", "管理員喊：「我咖啡裡飄出冰塊啦！」"],
           lines: {
@@ -179,7 +242,7 @@
           gagTitle: "免費走廊三溫暖",
         },
         {
-          id: "c4", element: "earth", kind: "comedy",
+          id: "c4", stage: 1, element: "earth", kind: "comedy",
           line: "屁孩堆三公尺紅土沙雕，堵死母船出口！",
           grumbles: ["少年喊：「別亂撞！網美牆我雕兩小時！」", "警衛喊：「母船不移出去要開罰單啦！」"],
           lines: {
@@ -192,7 +255,7 @@
           gagTitle: "紅土敷臉SPA",
         },
         {
-          id: "c5", element: "wood", kind: "comedy",
+          id: "c5", stage: 1, element: "wood", kind: "comedy",
           line: "阿伯的變種海帶爬進辦公室偷喝咖啡！",
           grumbles: ["管理員喊：「海帶喝掉我半杯拿鐵啦！」", "阿伯喊：「別拔光，今晚要煮味噌湯！」"],
           lines: {
@@ -205,7 +268,7 @@
           gagTitle: "海帶一夜長爆",
         },
         {
-          id: "c6", element: "fire", kind: "crisis",
+          id: "c6", stage: 1, element: "fire", kind: "crisis",
           line: "太陽風暴燒紅配電箱，全區快斷 Wi-Fi！",
           grumbles: ["住戶哭：「追劇卡在 99% 半小時了！」", "住戶喊：「斷 Wi-Fi 比缺氧還可怕！」"],
           lines: {
@@ -218,7 +281,7 @@
           gagTitle: "以火攻火烤吐司",
         },
         {
-          id: "c7", element: "metal", kind: "comedy",
+          id: "c7", stage: 1, element: "metal", kind: "comedy",
           line: "隔壁重金屬樂團半夜狂敲，寶寶要醒了！",
           grumbles: ["爸媽哭：「寶寶眼睛才剛閉上五秒…」", "爸媽怒：「再敲大鼓就把喇叭丟進軌道！」"],
           lines: {
@@ -231,7 +294,7 @@
           gagTitle: "技師亂入飆Solo",
         },
         {
-          id: "c8", element: "water", kind: "comedy",
+          id: "c8", stage: 1, element: "water", kind: "comedy",
           line: "火星唯一珍奶店爆管，黑糖珍珠淹滿走廊！",
           grumbles: ["店員哭：「地球空運波霸全跑光啦！」", "客人喊：「我鞋子黏在地板上啦！」"],
           lines: {
@@ -243,48 +306,215 @@
           },
           gagTitle: "焦糖風味頭盔",
         },
+
+        // --- Stage 2 (9 cards — Room #2: 火星景觀熱水澡堂艙) ---
+        {
+          id: "s2_c1", stage: 2, element: "water", kind: "comedy",
+          line: "鄰居在走廊洗三台火星車，泡泡淹到膝蓋！",
+          clue: "🧭 誰能接住這股水？",
+          grumbles: ["車主喊：「泡沫快流進我鞋櫃啦！」", "鄰居氣：「再不來處理我只能少給零件了！」"],
+          lines: {
+            perfect: "小木把環保泡沫引進溫室洗葉子，順便幫整排火星車打蠟發亮！",
+            counter: "大土堆起紅土吸水溝槽把泡泡引流排光，走廊終於不再打滑。",
+            super: "雙人連攜把泡沫過濾成洗車循環水，鄰居直接送兩組沐浴管件！",
+            harmony: "兩人一起拿刮水板把泡泡掃乾淨，車主連聲道謝。",
+            gag: "老火想用噴燈把泡泡烘乾，結果吹出一顆兩層樓高的彩虹巨無霸泡泡！",
+          },
+          gagTitle: "兩層樓巨無霸泡泡",
+        },
+        {
+          id: "s2_c2", stage: 2, element: "fire", kind: "comedy",
+          line: "隔壁滷味攤爐火開太大，警報器響整條街！",
+          clue: "🧭 誰能接住這團火？",
+          grumbles: ["老闆喊：「我的鴨血豆腐快燒焦啦！」", "鄰居碎念：「耳鳴到快瘋了，材料先扣一點！」"],
+          lines: {
+            perfect: "大土架起紅土保溫窯把多餘熱氣鎖起來，滷汁瞬間香到鄰居排隊！",
+            counter: "阿水拉起細水霧壓下火舌，警報器終於安靜下來。",
+            super: "雙人連攜把爐火改成恆溫慢燉系統，老闆開心送上整桶秘製滷味！",
+            harmony: "兩人合力把瓦斯調小順便排煙，總算保住這鍋宵夜。",
+            gag: "小木丟了一把香菜想幫忙降溫，結果全焦成火星炭烤盆栽！",
+          },
+          gagTitle: "炭烤香菜滷味",
+        },
+        {
+          id: "s2_c3", stage: 2, element: "earth", kind: "comedy", comboChance: true,
+          line: "火星包裹山倒塌，整條通道被紅土箱埋住！",
+          clue: "🧭 誰能把這堆土變好料？",
+          grumbles: ["住戶哭：「我的免運泡腳機壓在最下面！」", "宅配員嘆：「等太久只好先少給一點材料囉！」"],
+          lines: {
+            perfect: "阿金掃描瓦礫回收成精準貨架，所有包裹三分鐘排得整整齊齊！",
+            counter: "小木用藤蔓把歪斜紙箱牢牢綁住拉回原位，通道總算清出來了。",
+            super: "雙人連攜直接把包裹山改造成全自動滑梯物流站，宅配員感動落淚！",
+            harmony: "兩人接力把箱子分區擺好，總算救出大家的戰利品。",
+            gag: "阿水拿高壓水柱想沖開紙箱，結果所有包裹變成一坨紅泥漿！",
+          },
+          gagTitle: "紅泥漿包裹派對",
+        },
+        {
+          id: "s2_c4", stage: 2, element: "metal", kind: "crisis",
+          line: "太空站自動門卡死，外送員被夾在門縫！",
+          clue: "🧭 誰能接住這股金屬？",
+          grumbles: ["外送員喊：「這碗牛肉麵快糊掉啦！」", "警衛碎念：「處理太慢，澡堂零件先打折喔！」"],
+          lines: {
+            perfect: "阿水注入水壓潤滑導軌，自動門滑順打開，外送員還加碼送小菜！",
+            counter: "老火微調加熱膨脹卡榫，門縫一鬆，外送員順利脫困。",
+            super: "雙人連攜順手把自動門改裝成靜音感應門，整層樓都超有面子！",
+            harmony: "兩人一邊安撫外送員一邊撬開導軌，總算救人成功。",
+            gag: "小木塞了根竹竿想撬開門，結果竹竿彈飛直接把開門按鈕按壞！",
+          },
+          gagTitle: "竹竿彈飛夾心門",
+        },
+        {
+          id: "s2_c5", stage: 2, element: "wood", kind: "comedy",
+          line: "溫室迷迭香長太狂，把大家門牌全遮住！",
+          clue: "🧭 誰能把瘋長植物變寶？",
+          grumbles: ["住戶哭：「我連自己家大門都找不到！」", "住戶碎念：「迷路半小時，零件少給一件啦！」"],
+          lines: {
+            perfect: "老火低溫烘焙出特級迷迭香茶包，整區晚上都在開品茶會！",
+            counter: "阿金啟動雷射剪刀三秒修出整齊門牌，連字體都閃閃發亮。",
+            super: "雙人連攜把香草提煉成澡堂精油，泡湯瞬間升級 SPA 會館！",
+            harmony: "兩人聯手把藤枝綁成拱門，大家終於認得回家路了。",
+            gag: "大土好心倒了一桶營養土，迷迭香立刻長成熱帶雨林吞掉走廊！",
+          },
+          gagTitle: "迷迭香熱帶雨林",
+        },
+        {
+          id: "s2_c6", stage: 2, element: "fire", kind: "crisis", comboChance: true,
+          line: "太陽閃焰烤燙外殼，澡堂熱水管快爆壓！",
+          clue: "🧭 誰能接住這波高熱？",
+          grumbles: ["管理員喊：「壓力表指針轉到破表啦！」", "管理員喊：「再拖下去熱水閥要少送一組了！」"],
+          lines: {
+            perfect: "大土鋪上火星紅陶散熱磚把熱能存進暖爐，澡堂省下一整個月電費！",
+            counter: "阿水開啟冷卻噴霧穩住管壓，熱水管驚險過關。",
+            super: "雙人連攜把太陽閃焰熱能存進恆溫水塔，全區免費泡湯一週！",
+            harmony: "兩人輪流手動洩壓，總算撐過閃焰高峰。",
+            gag: "阿金拿鐵鎚敲管子想洩壓，結果熱氣噴上天把頭盔吹成熱氣球！",
+          },
+          gagTitle: "頭盔熱氣球升空",
+        },
+        {
+          id: "s2_c7", stage: 2, element: "water", kind: "comedy",
+          line: "自動洗衣機暴衝，泡沫把晾衣間變雪地！",
+          clue: "🧭 誰能接住這片水浪？",
+          grumbles: ["住戶哭：「我心愛的太空襪漂走啦！」", "住戶碎念：「洗太久啦，酬勞先扣一點！」"],
+          lines: {
+            perfect: "小木把天然洗劑水引去澆灌芳香草，衣服跟走廊都香到爆！",
+            counter: "大土圍起吸水紅土防線鎖住水窪，大家的襪子平安獲救。",
+            super: "雙人連攜把洗衣機改裝成雙倍脫水機，衣服三分鐘蓬鬆如新！",
+            harmony: "兩人忙著撈襪子兼拖地，總算恢復乾爽。",
+            gag: "老火拿吹風機全速猛吹，泡泡全黏在天花板下起七彩泡泡雨！",
+          },
+          gagTitle: "七彩天花板泡泡雨",
+        },
+        {
+          id: "s2_c8", stage: 2, element: "metal", kind: "comedy", comboChance: true,
+          line: "隔壁掃地機器人造反，追著居民腳踝跑！",
+          clue: "🧭 誰能接住這股暴衝？",
+          grumbles: ["住戶跳腳：「它剛剛還想吸走我的拖鞋！」", "住戶氣喘：「跑太累了，材料先少給一件！」"],
+          lines: {
+            perfect: "阿水用靜電水霧幫機器人重設導航，它還乖乖幫大家把地板拖亮！",
+            counter: "老火用熱風讓過熱晶片自動休眠，機器人原地打呼停機。",
+            super: "雙人連攜幫機器人升級成火星迎賓小管家，邊掃地邊端熱茶！",
+            harmony: "兩人前後包抄按下開關，終於結束客廳追逐戰。",
+            gag: "阿金想跟它比誰工具比較帥，結果機器人把他的扳手吸進集塵盒！",
+          },
+          gagTitle: "扳手被吸走啦",
+        },
+        {
+          id: "s2_c9", stage: 2, element: "earth", kind: "comedy",
+          line: "火星沙塵暴吹進大廳，沙發變紅土沙漠！",
+          clue: "🧭 誰能把滿廳紅土變寶？",
+          grumbles: ["住戶咳：「我喝一口茶全是沙子！」", "主委碎念：「清太慢，澡堂獎金少一塊磚囉！」"],
+          lines: {
+            perfect: "阿金把紅沙提煉成閃亮微晶建材，大廳地板直接升級亮面磁磚！",
+            counter: "小木鋪上吸附苔蘚墊迅速抓住浮塵，大廳終於能坐人了。",
+            super: "雙人連攜直接打造防沙氣簾，以後開門再也不怕吃土！",
+            harmony: "兩人分工拍沙發兼掃地，總算清出一片淨土。",
+            gag: "阿水提水桶直接往沙發潑，全體住戶被迫體驗火星泥巴浴！",
+          },
+          gagTitle: "大廳沙發泥巴浴",
+        },
       ],
     },
+
     en: {
       pageTitle: "Mars Jam: Five-Element Ship Redemption",
-      roomShort: "Ramen Galley",
-      roomFull: "Zero-G Ramen Galley",
+      stageRooms: {
+        1: {
+          short: "S1·Ramen Galley",
+          shortPlain: "Ramen Galley",
+          full: "Zero-G Ramen Galley",
+          settleTitle: "Cabin #1 Reclaimed!",
+          tierNames: ["Hull & Folding Table", "Boiler & Ramen Wall", "Potato Oven & Lamp", "Porthole & Crew Toast"],
+          settleQuotes: [
+            "\"Hey, at least we have a table for noodles tonight!\"",
+            "\"Ramen shelf stocked! No more begging neighbors for hot water.\"",
+            "\"Terra fired up the sweet-potato oven—the whole lot smells amazing!\"",
+            "\"The porthole glows! Cheers to all five of us—this feels like home!\"",
+          ],
+          fakeAdDone: "✅ Full cabin unlocked! (100% finished!)",
+        },
+        2: {
+          short: "S2·Mars Bathhouse",
+          shortPlain: "Mars Bathhouse",
+          full: "Mars View Hot Bathhouse",
+          settleTitle: "Cabin #2 Reclaimed!",
+          tierNames: ["Bath Mat & Shower", "Heated Cedar Tub", "Fog-Free Mirror", "Sunset Window & Ducks"],
+          settleQuotes: [
+            "\"At least we have hot showers to rinse off Mars dust!\"",
+            "\"One dip in the cedar tub and all five of us nearly fell asleep!\"",
+            "\"Warm towels after a Mars shift—winter can't touch us now!\"",
+            "\"Mars sunset, hot soak, and rubber ducks—pure 5-star mothership!\"",
+          ],
+          fakeAdDone: "✅ Full bathhouse unlocked! (100% finished!)",
+        },
+      },
       tierCounter: (tier) => `Gear ${tier}/4`,
       gagBtnLabel: "Gags",
       introTitle: "Mars Jam: Five-Element Ship Redemption",
       introSub: "Earth went freezing—you reached Mars, only to find every pad packed.",
-      introDesc: "Your mothership is clamped! Solve petty Mars neighbor chaos to win back your first cabin.",
-      introMotto: "\"Big readable hints right on every card—zero memorizing needed!\"",
-      startBtn: "Start Stage 1",
+      introDesc: "Your mothership is clamped! Solve Mars neighbor chaos to win back your Ramen Galley & Hot Bathhouse.",
+      introMotto: "\"Stage 1 teaches gently; Stage 2 lets you deduce with an enlarged Wuxing dial (~5 min total)!\"",
+      startBtn: "Start Stage 1 (Ramen Galley)",
+      startS2Btn: "⚡ Jump to Stage 2 (Mars Bathhouse)",
       helperTitle: "Quick Cheat Guide",
+      helperTitleS2: "Read the Dial",
       dialCounterPill: (cEmoji, cName) => `${cEmoji}${cName} counters → OK`,
       dialGenPill: (gEmoji, gName) => `${gEmoji}${gName} absorbs → Perfect`,
+      dialGagPill: (emoji, name) => `😂 Send ${emoji}${name} → Blooper!`,
       cardCounterShort: (cEmoji, cName) => `${cEmoji}${cName}·OK`,
       cardGenShort: (gEmoji, gName) => `${gEmoji}${gName}·Perfect`,
-      dialIdleHint: "Tap any card for big hints",
+      cardGagShort: (emoji, name) => `😂 Try ${emoji}${name} gag`,
+      s2RuleGen: "🟢 Green arrow out → Perfect",
+      s2RuleCnt: "🔵 Blue arrow in → Solved",
+      s2ComboBanner: "⚡ Combo Chance: Pair 2 green-linked crew!",
+      dialIdleHint: "Tap any card for hints",
       dialCounterTag: "C",
       dialGenTag: "G",
       wxGuideTitle: "Super Simple Rules",
-      wxGuideSub: "No chart memorizing! Every card & the dial mark both answers:",
-      wxGuideGenLabel: "🟢 Green Absorb (Generate) → 🌟 Perfect!",
-      wxGuideCntLabel: "🔵 Blue Counter → ✅ Solved",
+      wxGuideSub: "No chart memorizing! Just follow the arrows on the dial:",
+      wxGuideGenLabel: "🟢 Follow Green Arrow (Generates) → 🌟 Perfect!",
+      wxGuideCntLabel: "🔵 Incoming Blue Arrow (Counters) → ✅ Solved",
       wxGuideGagLabel: "😂 Wrong picks never lose—they unlock hilarious bloopers!",
-      wxGuideDuoLabel: "⚡ Optional after card 4: pair 2 generating crew for Duo Combo",
+      wxGuideDuoLabel: "⚡ Combo Chance: Pair 2 green-linked crew for extra cabin gear!",
       wxGuideClose: "Got it!",
-      tut1Banner: "Guide 1/3: Tap glowing 💧Aqua → Launch",
-      tut1CardHint: "💡 Tap glowing 💧Aqua below, then Launch",
-      tut2Banner: "Guide 2/3: Tap glowing 🔥Blaze → Launch",
-      tut2CardHint: "💡 Tap glowing 🔥Blaze for a Perfect transform!",
+      tut1Banner: "Guide 1/3: Tap glowing 💧Aqua → Launch (Counter)",
+      tut1CardHint: "💡 Learn Counter: Tap glowing 💧Aqua below, then Launch",
+      tut2Banner: "Guide 2/3: Tap glowing 🔥Blaze → Launch (Perfect)",
+      tut2CardHint: "💡 Learn Generate: Tap glowing 🔥Blaze for a Perfect transform!",
       tut3Banner: "Guide 3/3: Send 🌱Woody on purpose for a gag!",
-      tut3CardHint: "💡 Send glowing 🌱Woody to laugh at a backfire",
-      tutDuoBanner: "One-Time Tip: Try 🪨Terra + ⚙️Jin Duo Combo",
+      tut3CardHint: "💡 Send glowing 🌱Woody to unlock your first blooper",
+      tutDuoBanner: "Duo Combo Tip: Try 🪨Terra + ⚙️Jin together",
       tutDuoCardHint: "⚡ Try 🪨Terra + ⚙️Jin together (or send 1 solo)",
       tutBadge: "Guide",
-      advBadge: "Optional Tip",
+      comboBadge: "⚡ Combo Chance",
       kindComedy: "Mars Comedy",
       kindCrisis: "Sci-Fi Crisis",
       selectedBadge: "✓ Selected",
       tapToSelect: "Tap to pick",
+      patienceLabel: "Patience",
+      patienceExpiredTag: "Out of Patience",
+      patiencePenaltyNote: " (waited too long: -1 gear part)",
       emptyWaiting: "Next Mars neighbor is knocking…",
       tutGlowTag: "Tap",
       synergyBadge: "Combo",
@@ -294,12 +524,16 @@
       statusNoCard: "Tap a problem card first",
       statusPickCrewSolo: "Tap 1 crew → Launch",
       statusPickCrewFree: "Tap 1 crew → Launch (2 = Duo)",
+      statusPickCrewS2Basic: "Read the dial, pick crew → Launch",
       statusReadySolo: (c) => `${c} ready — tap Launch`,
       statusReadyDuoGood: (a, b) => `⚡ Duo: ${a} + ${b}`,
       statusReadyDuoClash: (a, b) => `💥 Clash: ${a} × ${b} (Backfire!)`,
       resultContinue: "Tap anywhere to continue",
       resultFinish: "Tap anywhere to see cabin!",
       resultNewGag: "📖 Saved to Bloopers Dex!",
+      comboIntroTitle: "New: ⚡ Combo Chance!",
+      comboIntroBody: "When a card shows \"⚡ Combo Chance\":\nPick 2 crew connected by a green arrow on the dial to trigger a Duo Combo for bonus cabin gear!\n(Sending 1 crew solo still works—you never lose!)",
+      comboIntroBtn: "👍 Got it, let's roll!",
       elements: { metal: "Metal", wood: "Wood", water: "Water", fire: "Fire", earth: "Earth" },
       crew: {
         metal: { name: "Jin" },
@@ -312,41 +546,44 @@
         perfect_solo:  { label: "🌟 Perfect!", parts: 3, cls: "is-perfect" },
         counter_solo:  { label: "✅ Solved", parts: 2, cls: "is-counter" },
         super_combo:   { label: "⚡ Perfect! (Duo)", parts: 4, cls: "is-perfect" },
+        combo_jackpot: { label: "⚡ Combo Jackpot!", parts: 5, cls: "is-perfect" },
         harmony_combo: { label: "🤝 Solved (Duo)", parts: 3, cls: "is-counter" },
         same_gag:      { label: "😂 Backfired!", parts: 1, cls: "is-gag" },
         backfire_gag:  { label: "😂 Backfired!", parts: 1, cls: "is-gag" },
         clash_gag:     { label: "💥 Team Clash!", parts: 1, cls: "is-gag" },
       },
       gagTitle: "Crew Bloopers Dex",
-      gagSub: (n, total) => `Collected ${n} / ${total} bloopers (kept on replay)`,
+      gagSub: (n, total) => `Collected ${n} / ${total} bloopers (kept across stages)`,
+      gagSec1: "Stage 1: Ramen Galley",
+      gagSec2: "Stage 2: Mars Bathhouse",
+      gagSecClash: "Duo Team Clashes",
       gagLockedTitle: "Undiscovered",
       gagLockedHint: "Try sending a mismatched element or clashing pair!",
-      settleTitle: "First Cabin Reclaimed!",
       settleSub: (tier, pct) => `Gear ${tier}/4 · Room ${pct}% complete`,
       settleStatsPerfect: "Perfect",
       settleStatsNormal: "Solved",
       settleStatsGags: "Bloopers",
-      tierNames: ["Hull & Folding Table", "Boiler & Ramen Wall", "Potato Oven & Lamp", "Porthole & Crew Toast"],
-      settleQuotes: [
-        "\"Hey, at least we have a table for noodles tonight!\"",
-        "\"Ramen shelf stocked! No more begging neighbors for hot water.\"",
-        "\"Terra fired up the sweet-potato oven—the whole lot smells amazing!\"",
-        "\"The porthole glows! Cheers to all five of us—this feels like home!\"",
-      ],
-      fakeAdBtn: "📺 Watch 10s Shady Mars Realtor Ad → Full Cabin",
-      fakeAdDone: "✅ Full cabin unlocked! Ramen Galley is 100% finished!",
+      shipRoomStatus: (name, unlocked, pct) => (unlocked ? `✓ ${name} ${pct}%` : `○ ${name} Locked`),
+      fakeAdBtn: "📺 Watch 3s Shady Mars Realtor Ad → Full Cabin",
       fakeAdTitle: "Mock Sponsor: Shady Mars Realty",
       fakeAdSub: "Prototype fake ad only (no SDK connected)",
       fakeAdHeadline: "Zero-Down Mars Capsule Mansion!",
       fakeAdCopy: "Buy a toilet, get an oxygen pipe free—plus noisy rock neighbor tickets! Wait 3s to finish your cabin!",
       fakeAdWait: (s) => `Playing ad… ${s}s`,
       fakeAdClaim: "Unlock Full Cabin!",
+      nextStageBtn: "🚀 Continue to Stage 2: Mars Bathhouse!",
       viewGagsBtn: "Open Bloopers",
       copyShareBtn: "Copy Score",
       copiedToast: "Copied! Ready to paste and share.",
-      replayBtn: "Play Again (Keep Bloopers)",
-      shareTemplate: (pct, gags, totalGags, perfects, normals, adUsed) =>
-        `I reclaimed the Zero-G Ramen Galley in Mars Jam Stage 1!\nRoom: ${pct}%${adUsed ? " (sponsor upgrade)" : ""} | Perfect: ${perfects} | Solved: ${normals} | Bloopers: ${gags}/${totalGags}.`,
+      replayS1Btn: "Replay Stage 1",
+      replayS2Btn: "Replay Stage 2",
+      replayKeepBtn: "Replay Stage 1 (Keep Dex)",
+      shareTemplate: (stage, roomFull, pct, gags, totalGags, perfects, normals, adUsed, r1Pct, r2Unlocked, r2Pct) => {
+        const roomsSummary = r2Unlocked
+          ? `Cabins: Ramen Galley ${r1Pct}% + Mars Bathhouse ${r2Pct}%`
+          : `Stage ${stage} "${roomFull}": ${pct}%`;
+        return `Cleared Stage ${stage} in Mars Jam!\n${roomsSummary}${adUsed ? " (sponsor upgrade)" : ""}\nPerfect: ${perfects} | Solved: ${normals} | Bloopers: ${gags}/${totalGags} 😂`;
+      },
       clashTemplates: {
         g_clash_1: {
           title: "Classic Clash: Bickering Match",
@@ -358,8 +595,9 @@
         },
       },
       cards: [
+        // Stage 1 EN
         {
-          id: "c1", element: "fire", kind: "comedy",
+          id: "c1", stage: 1, element: "fire", kind: "comedy",
           line: "Neighbor's jet-engine BBQ is smoking out the whole deck!",
           grumbles: ["Neighbor: \"My sausages are turning to coal!\"", "Neighbor: \"Smoke hit the warden's desk!\""],
           lines: {
@@ -372,7 +610,7 @@
           gagTitle: "Plant vs. Fire",
         },
         {
-          id: "c2", element: "metal", kind: "comedy",
+          id: "c2", stage: 1, element: "metal", kind: "comedy",
           line: "Rogue vending machine ate coins and spits bolts at people!",
           grumbles: ["Passerby: \"I wanted soda, not rusty bolts!\"", "Passerby: \"It just flipped me off!\""],
           lines: {
@@ -385,7 +623,7 @@
           gagTitle: "Bonsai Diplomacy",
         },
         {
-          id: "c3", element: "water", kind: "crisis",
+          id: "c3", stage: 1, element: "water", kind: "crisis",
           line: "Frozen O2 pipe burst—the hallway is now an ice rink!",
           grumbles: ["Warden: \"We're skating in parkas here!\"", "Warden: \"There's ice in my coffee mug!\""],
           lines: {
@@ -398,7 +636,7 @@
           gagTitle: "Corridor Sauna",
         },
         {
-          id: "c4", element: "earth", kind: "comedy",
+          id: "c4", stage: 1, element: "earth", kind: "comedy",
           line: "Teens built a 3m mud selfie wall blocking our hatch!",
           grumbles: ["Teen: \"Don't bump it! Took two hours!\"", "Guard: \"Clear the ramp or get fined!\""],
           lines: {
@@ -411,7 +649,7 @@
           gagTitle: "Red-Dust Facial",
         },
         {
-          id: "c5", element: "wood", kind: "comedy",
+          id: "c5", stage: 1, element: "wood", kind: "comedy",
           line: "Uncle's mutant kelp crept into the office to steal coffee!",
           grumbles: ["Warden: \"It drank half my latte!\"", "Uncle: \"Leave some for miso soup!\""],
           lines: {
@@ -424,7 +662,7 @@
           gagTitle: "Kelp Turbo-Growth",
         },
         {
-          id: "c6", element: "fire", kind: "crisis",
+          id: "c6", stage: 1, element: "fire", kind: "crisis",
           line: "Solar flare overheated the breaker—Wi-Fi is dying!",
           grumbles: ["Tenant: \"Stream stuck at 99% forever!\"", "Tenant: \"No Wi-Fi is worse than no air!\""],
           lines: {
@@ -437,7 +675,7 @@
           gagTitle: "Breaker Toast",
         },
         {
-          id: "c7", element: "metal", kind: "comedy",
+          id: "c7", stage: 1, element: "metal", kind: "comedy",
           line: "Midnight heavy-metal jam is waking up sleeping twins!",
           grumbles: ["Parent: \"Their eyes just closed!\"", "Parent: \"That amp is going to orbit!\""],
           lines: {
@@ -450,7 +688,7 @@
           gagTitle: "Uninvited Solo",
         },
         {
-          id: "c8", element: "water", kind: "comedy",
+          id: "c8", stage: 1, element: "water", kind: "comedy",
           line: "Mars's only boba shop exploded into a tapioca flood!",
           grumbles: ["Barista: \"My Earth pearls are escaping!\"", "Queue: \"My boots are glued down!\""],
           lines: {
@@ -462,18 +700,145 @@
           },
           gagTitle: "Caramel Helmet",
         },
+        // Stage 2 EN
+        {
+          id: "s2_c1", stage: 2, element: "water", kind: "comedy",
+          line: "Neighbor washed three rovers in the hall—knee-deep suds!",
+          clue: "🧭 Who absorbs this water? (Or who blocks it?)",
+          grumbles: ["Driver: \"Foam is flooding my shoe rack!\"", "Neighbor: \"Too slow—less spare parts for you!\""],
+          lines: {
+            perfect: "Woody piped the eco-suds to rinse greenhouse leaves and waxed the rovers!",
+            counter: "Terra dug a dry soil trench to drain the suds cleanly.",
+            super: "Duo built a car-wash recycle loop and scored bonus bath pipes!",
+            harmony: "Team squeegeed the foam away to grateful cheers.",
+            gag: "Blaze tried blow-drying the foam and blew a two-story rainbow bubble!",
+          },
+          gagTitle: "Giant Rainbow Bubble",
+        },
+        {
+          id: "s2_c2", stage: 2, element: "fire", kind: "comedy",
+          line: "Braised-snack stall cranked the stove—smoke alarms blaring!",
+          clue: "🧭 Who absorbs this heat? (Or who douses it?)",
+          grumbles: ["Chef: \"My tofu pot is scorching!\"", "Tenant: \"My ears hurt—trimming your reward!\""],
+          lines: {
+            perfect: "Terra built a clay heat-keeper kiln—the aroma drew a happy line!",
+            counter: "Aqua misted the flare-up and silenced the roaring alarm.",
+            super: "Duo rigged a slow-simmer circuit and scored free midnight snacks!",
+            harmony: "Team dialed down the burner and cleared the hallway haze.",
+            gag: "Woody tossed cilantro to cool it and made charred space salad!",
+          },
+          gagTitle: "Charred Cilantro Pot",
+        },
+        {
+          id: "s2_c3", stage: 2, element: "earth", kind: "comedy", comboChance: true,
+          line: "Mars parcel mountain collapsed, burying the whole corridor!",
+          clue: "🧭 Who refines good metal from earth? (Great for Duo!)",
+          grumbles: ["Tenant: \"My foot-spa box is crushed underneath!\"", "Courier: \"Waited too long—fewer bonus parts!\""],
+          lines: {
+            perfect: "Jin refined shelving struts from the dust—every box sorted in 3 minutes!",
+            counter: "Woody lashed the leaning stack with vines and opened the path.",
+            super: "Duo built an automated slide depot—the courier cried happy tears!",
+            harmony: "Team sorted the packages neatly and freed the hallway.",
+            gag: "Aqua hosed the pile and turned everyone's boxes into red mud soup!",
+          },
+          gagTitle: "Mud-Soup Parcels",
+        },
+        {
+          id: "s2_c4", stage: 2, element: "metal", kind: "crisis",
+          line: "Airlock sliding door jammed with a delivery rider stuck inside!",
+          clue: "🧭 Who flows from metal to ease it? (Or melts the jam?)",
+          grumbles: ["Rider: \"This beef noodle soup is getting soggy!\"", "Guard: \"Too slow—docking one bathhouse part!\""],
+          lines: {
+            perfect: "Aqua flushed water-lube into the rail—door glided open plus free sides!",
+            counter: "Blaze warmed the stuck latch gently until the rider slipped free.",
+            super: "Duo upgraded the hatch to a whisper-quiet sensor door!",
+            harmony: "Crew calmed the rider and pried the track back in line.",
+            gag: "Woody wedged a bamboo pole—it snapped and smashed the door button!",
+          },
+          gagTitle: "Bamboo Door Jam",
+        },
+        {
+          id: "s2_c5", stage: 2, element: "wood", kind: "comedy",
+          line: "Greenhouse rosemary grew wild and hid every door number!",
+          clue: "🧭 Who turns wild wood into value? (Or trims it clean?)",
+          grumbles: ["Tenant: \"I can't even find my own door!\"", "Tenant: \"Lost for ages—less parts for you!\""],
+          lines: {
+            perfect: "Blaze roasted artisan rosemary tea bags for a deck-wide tea party!",
+            counter: "Jin laser-trimmed spotless door plaques in three seconds flat.",
+            super: "Duo distilled rosemary bath oil—instant luxury Mars spa!",
+            harmony: "Team braided the stems into a neat arch so folks got home.",
+            gag: "Terra dumped rich compost and turned the corridor into a jungle!",
+          },
+          gagTitle: "Rosemary Jungle",
+        },
+        {
+          id: "s2_c6", stage: 2, element: "fire", kind: "crisis", comboChance: true,
+          line: "Solar flare superheated the hull—bathhouse hot pipe is spiking!",
+          clue: "🧭 Who absorbs this heat wave? (Try a Duo Combo!)",
+          grumbles: ["Warden: \"The pressure gauge is spinning wild!\"", "Warden: \"Too late—one less heater valve for you!\""],
+          lines: {
+            perfect: "Terra tiled ceramic heat-sinks to bank free heat for a whole month!",
+            counter: "Aqua misted the hot manifold and stabilized the pressure.",
+            super: "Duo stored solar flare heat in the water tower—free hot baths all week!",
+            harmony: "Team vented the line carefully until the flare passed.",
+            gag: "Jin tapped the pipe with a hammer—steam launched his helmet like a balloon!",
+          },
+          gagTitle: "Helmet Hot-Air Balloon",
+        },
+        {
+          id: "s2_c7", stage: 2, element: "water", kind: "comedy",
+          line: "Laundry bot went haywire—soap snow filled the drying room!",
+          clue: "🧭 Who absorbs this splash? (Or walls it off?)",
+          grumbles: ["Tenant: \"My lucky space socks are floating away!\"", "Tenant: \"Took forever—trimming your tip!\""],
+          lines: {
+            perfect: "Woody routed the mild suds to fragrant herbs—fresh socks and fresh air!",
+            counter: "Terra packed absorbent red-clay dams and rescued every sock.",
+            super: "Duo tuned it into a turbo spin-dryer—fluffy laundry in 3 minutes!",
+            harmony: "Team fished out stray socks and mopped the floor dry.",
+            gag: "Blaze blasted a hairdryer and triggered rainbow bubble rain from the ceiling!",
+          },
+          gagTitle: "Ceiling Bubble Rain",
+        },
+        {
+          id: "s2_c8", stage: 2, element: "metal", kind: "comedy", comboChance: true,
+          line: "Neighbor's robo-vac rebelled and is chasing ankles!",
+          clue: "🧭 Who absorbs this metal rush? (Combo pays big!)",
+          grumbles: ["Tenant: \"It just tried to eat my slippers!\"", "Tenant: \"Out of breath—minus one part!\""],
+          lines: {
+            perfect: "Aqua grounded its static with cool mist—it happily polished the hall!",
+            counter: "Blaze warmed its thermal sensor so it snoozed right on the spot.",
+            super: "Duo upgraded it into a polite Mars butler serving hot tea while sweeping!",
+            harmony: "Team cornered the bot and flipped its power switch safely.",
+            gag: "Jin challenged it to a tool duel—and lost his wrench to its dustbin!",
+          },
+          gagTitle: "Missing Wrench",
+        },
+        {
+          id: "s2_c9", stage: 2, element: "earth", kind: "comedy",
+          line: "Mars dust storm blew into the lobby—couches turned to dunes!",
+          clue: "🧭 Who refines red sand into treasure? (Or holds it down?)",
+          grumbles: ["Tenant: \"My tea is 50% Mars grit!\"", "Chair: \"Too slow—holding back one bath tile!\""],
+          lines: {
+            perfect: "Jin sintered the red dust into glossy micro-crystal lobby tiles!",
+            counter: "Woody laid moss-grip mats to lock the dust down fast.",
+            super: "Duo installed an anti-dust air curtain—no more gritty tea!",
+            harmony: "Team dusted the sofas and swept the lounge livable again.",
+            gag: "Aqua splashed a bucket onto the couch—surprise lobby mud bath for all!",
+          },
+          gagTitle: "Lobby Mud Bath",
+        },
       ],
     },
   };
 
-  // --- Geometry for Deeper-Contrast Circular Wuxing Dial (viewBox 0 0 120 120) ---
+  // --- Geometry for Circular Wuxing Dial (viewBox 0 0 120 120) ---
   const PENT_CX = 60;
   const PENT_CY = 60;
-  const PENT_R = 39;
+  const PENT_R = 40;
   const PENT_POS = {};
-  ELEMENTS.forEach((el, idx) => {
+  ELEMENTS.forEach((elId, idx) => {
     const angle = (-Math.PI / 2) + (idx * 2 * Math.PI) / 5;
-    PENT_POS[el] = {
+    PENT_POS[elId] = {
       x: +(PENT_CX + PENT_R * Math.cos(angle)).toFixed(1),
       y: +(PENT_CY + PENT_R * Math.sin(angle)).toFixed(1),
     };
@@ -530,6 +895,7 @@
     }
   }
 
+  // --- Persistence (Gags + Multi-Room Progress) ---
   function loadSavedGags() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY_GAGS);
@@ -547,18 +913,57 @@
     } catch {}
   }
 
+  function defaultRoomsProgress() {
+    return {
+      1: { unlocked: false, tier: 1, pct: 0, adClaimed: false },
+      2: { unlocked: false, tier: 1, pct: 0, adClaimed: false },
+    };
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_PROGRESS);
+      if (!raw) return { rooms: defaultRoomsProgress() };
+      const parsed = JSON.parse(raw);
+      const rooms = defaultRoomsProgress();
+      if (parsed && parsed.rooms) {
+        [1, 2].forEach((st) => {
+          if (parsed.rooms[st]) rooms[st] = { ...rooms[st], ...parsed.rooms[st] };
+        });
+      }
+      return { rooms };
+    } catch {
+      return { rooms: defaultRoomsProgress() };
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify({ rooms: state.rooms }));
+    } catch {}
+  }
+
+  const GAG_KEYS_S1 = ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8"];
+  const GAG_KEYS_S2 = ["s2_c1", "s2_c2", "s2_c3", "s2_c4", "s2_c5", "s2_c6", "s2_c7", "s2_c8", "s2_c9"];
+  const GAG_KEYS_CLASH = ["g_clash_1", "g_clash_2"];
+  const ALL_GAG_KEYS = [...GAG_KEYS_S1, ...GAG_KEYS_S2, ...GAG_KEYS_CLASH];
+
   // --- State ---
+  const initialProgress = loadProgress();
   const state = {
     lang: "zh",
     soundOn: true,
+    stage: 1, // 1 | 2
     phase: "intro", // intro | playing | settled
-    modalOpen: null, // null | 'result' | 'gags' | 'wuxing' | 'ad'
+    modalOpen: null, // null | 'result' | 'combo_intro' | 'gags' | 'wuxing' | 'ad'
     parts: 0,
     adClaimed: false,
     resolvedCount: 0,
     perfectCount: 0,
     normalCount: 0,
     duoTutorialDone: false,
+    s2ComboIntroShown: false,
+    pendingComboIntro: false,
     spawnQueue: [],
     activeCards: [],
     nextSpawnIn: 3.5,
@@ -566,18 +971,18 @@
     selectedCardId: null,
     selectedIds: [],
     dialManualEl: null,
-    pendingResult: null, // { cardId, crewIds, resType, line, newlyUnlocked }
+    pendingResult: null,
     unlockedGags: loadSavedGags(),
+    rooms: initialProgress.rooms,
     adTimer: null,
     rafId: null,
     lastTs: 0,
     drag: null,
   };
 
-  const GAG_KEYS = ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "g_clash_1", "g_clash_2"];
-
   const $ = (id) => document.getElementById(id);
   const el = {
+    appShell: $("app-shell"),
     roomShort: $("room-short-label"),
     roomTierLabel: $("room-tier-label"),
     progressFill: $("progress-fill"),
@@ -608,6 +1013,11 @@
     resultRingFg: $("result-ring-fg"),
     resultRingNum: $("result-ring-num"),
     resultContinueLabel: $("result-continue-label"),
+    // Stage 2 One-Time Combo Intro Overlay
+    comboIntroOverlay: $("combo-intro-overlay"),
+    comboIntroTitle: $("combo-intro-title"),
+    comboIntroBody: $("combo-intro-body"),
+    comboIntroBtn: $("combo-intro-btn"),
     // Intro & Settlement & Modals
     introOverlay: $("intro-overlay"),
     introTitle: $("intro-title"),
@@ -615,11 +1025,13 @@
     introDesc: $("intro-desc"),
     introMotto: $("intro-motto"),
     startBtn: $("start-btn"),
+    startS2Btn: $("start-s2-btn"),
     settleOverlay: $("settle-overlay"),
     settleTitle: $("settle-title"),
     settleSub: $("settle-sub"),
     roomSvgWrap: $("room-svg-wrap"),
     tierChips: $("tier-chips"),
+    shipRoomsStrip: $("ship-rooms-strip"),
     settleQuote: $("settle-quote"),
     statPerfectVal: $("stat-perfect-val"),
     statPerfectLbl: $("stat-perfect-lbl"),
@@ -628,9 +1040,12 @@
     statGagsVal: $("stat-gags-val"),
     statGagsLbl: $("stat-gags-lbl"),
     fakeAdBtn: $("fake-ad-btn"),
+    nextStageBtn: $("next-stage-btn"),
     settleGagsBtn: $("settle-gags-btn"),
     copyShareBtn: $("copy-share-btn"),
+    settleReplayRow: $("settle-replay-row"),
     replayBtn: $("replay-btn"),
+    replayS1Btn: $("replay-s1-btn"),
     gagOverlay: $("gag-overlay"),
     gagModalTitle: $("gag-modal-title"),
     gagModalSub: $("gag-modal-sub"),
@@ -655,30 +1070,51 @@
     return I18N[state.lang];
   }
 
+  function stageCfg(st = state.stage) {
+    return STAGE_CONFIG[st];
+  }
+
+  function roomText(st = state.stage) {
+    return t().stageRooms[st];
+  }
+
   function crewDisplay(id) {
     return `${ELEMENT_META[id].emoji}${t().crew[id].name}`;
   }
 
   function isSoloTutorialPhase() {
-    return state.resolvedCount < 3;
+    return state.stage === 1 && state.resolvedCount < 3;
+  }
+
+  function canUseComboLabels() {
+    if (state.stage === 1) return state.resolvedCount >= 3;
+    return state.s2ComboIntroShown;
   }
 
   function maxSelectableCrew() {
     return isSoloTutorialPhase() ? 1 : 2;
   }
 
+  function currentMaxActiveCards() {
+    if (state.stage === 1) {
+      return state.resolvedCount < 3 ? 1 : 2;
+    }
+    return stageCfg(2).rushAt.includes(state.resolvedCount) ? 3 : 2;
+  }
+
   function getTutorialGuideForCard(cardId) {
+    if (state.stage !== 1) return null;
     if (state.resolvedCount === 0 && cardId === "c1") {
-      return { badge: t().tutBadge, banner: t().tut1Banner, cardHint: t().tut1CardHint, glowCrew: ["water"] };
+      return { mode: "counter_only", badge: t().tutBadge, banner: t().tut1Banner, cardHint: t().tut1CardHint, glowCrew: ["water"] };
     }
     if (state.resolvedCount === 1 && cardId === "c5") {
-      return { badge: t().tutBadge, banner: t().tut2Banner, cardHint: t().tut2CardHint, glowCrew: ["fire"] };
+      return { mode: "gen_only", badge: t().tutBadge, banner: t().tut2Banner, cardHint: t().tut2CardHint, glowCrew: ["fire"] };
     }
     if (state.resolvedCount === 2 && cardId === "c2") {
-      return { badge: t().tutBadge, banner: t().tut3Banner, cardHint: t().tut3CardHint, glowCrew: ["wood"] };
+      return { mode: "gag_only", badge: t().tutBadge, banner: t().tut3Banner, cardHint: t().tut3CardHint, glowCrew: ["wood"] };
     }
     if (!state.duoTutorialDone && cardId === "c4") {
-      return { badge: t().advBadge, banner: t().tutDuoBanner, cardHint: t().tutDuoCardHint, glowCrew: ["earth", "metal"] };
+      return { mode: "full", badge: t().comboBadge, banner: t().tutDuoBanner, cardHint: t().tutDuoCardHint, glowCrew: ["earth", "metal"] };
     }
     return null;
   }
@@ -701,7 +1137,8 @@
     }
   }
 
-  function resolveDispatch(problemEl, crewIds) {
+  function resolveDispatch(card, crewIds) {
+    const problemEl = card.element;
     if (crewIds.length === 1) {
       const a = crewIds[0];
       if (GENERATES[problemEl] === a) return { type: "perfect_solo" };
@@ -713,7 +1150,7 @@
     if (GENERATES[a1] === a2 || GENERATES[a2] === a1) {
       const boosted = GENERATES[a1] === a2 ? a2 : a1;
       if (GENERATES[problemEl] === boosted || COUNTERS[boosted] === problemEl) {
-        return { type: "super_combo", boosted };
+        return { type: card.comboChance ? "combo_jackpot" : "super_combo", boosted };
       }
       return { type: "harmony_combo", boosted };
     }
@@ -724,11 +1161,18 @@
     return GENERATES[a1] === a2 || GENERATES[a2] === a1 ? "generate" : "clash";
   }
 
-  function getRoomTier(parts) {
-    if (state.adClaimed || parts >= 20) return 4;
-    if (parts >= 15) return 3;
-    if (parts >= 10) return 2;
+  function getRoomTier(parts, st = state.stage, adClaimed = state.adClaimed) {
+    const th = stageCfg(st).tierThresholds;
+    if (adClaimed || parts >= th[3]) return 4;
+    if (parts >= th[2]) return 3;
+    if (parts >= th[1]) return 2;
     return 1;
+  }
+
+  function getRoomPct(parts, st = state.stage, adClaimed = state.adClaimed) {
+    if (adClaimed) return 100;
+    const tier = getRoomTier(parts, st, false);
+    return Math.min(100, Math.round((tier / 4) * 100));
   }
 
   // --- SVG Artwork ---
@@ -790,29 +1234,47 @@
 
   function renderWuxingDial() {
     const targetEl = getDialTargetElement();
-    const counterEl = targetEl ? COUNTERED_BY[targetEl] : null;
-    const genOutEl = targetEl ? GENERATES[targetEl] : null;
+    const selCard = getSelectedCardObj();
+    const tut = selCard && !state.dialManualEl ? getTutorialGuideForCard(selCard.id) : null;
+    const isStage2 = state.stage === 2;
+
+    // Stage 1: highlight answers per tutorial mode (zero contradiction on Q1/Q2/Q3!)
+    // Stage 2: NO answer spoiling! Highlight ONLY the problem element node while keeping all 5 green Generate & 5 blue Counter arrows clearly visible so the player deduces!
+    const allowGenHi = !isStage2 && (!tut || tut.mode === "full" || tut.mode === "gen_only");
+    const allowCntHi = !isStage2 && (!tut || tut.mode === "full" || tut.mode === "counter_only");
+    const counterEl = targetEl && allowCntHi ? COUNTERED_BY[targetEl] : null;
+    const genOutEl = targetEl && allowGenHi ? GENERATES[targetEl] : null;
 
     let genEdges = "";
     ELEMENTS.forEach((from) => {
       const to = GENERATES[from];
       const p1 = PENT_POS[from], p2 = PENT_POS[to];
-      const isHi = targetEl && from === targetEl && to === genOutEl;
       const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy);
       const sx = p1.x + (dx / len) * 15, sy = p1.y + (dy / len) * 15;
       const ex = p2.x - (dx / len) * 17, ey = p2.y - (dy / len) * 17;
-      genEdges += `<line class="wx-edge" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${isHi ? "var(--success)" : "var(--border-strong)"}" stroke-width="${isHi ? "3.8" : "1.8"}" stroke-opacity="${!targetEl ? "0.7" : isHi ? "1" : "0.18"}" marker-end="${isHi ? "url(#arrow-gen-hi)" : "url(#arrow-gen)"}"/>`;
+      if (isStage2) {
+        // Full bright green outer cycle so player can follow green arrow from any node!
+        genEdges += `<line class="wx-edge" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="var(--success)" stroke-width="2.6" stroke-opacity="0.92" marker-end="url(#arrow-gen-hi)"/>`;
+      } else {
+        const isHi = Boolean(genOutEl && from === targetEl && to === genOutEl);
+        genEdges += `<line class="wx-edge" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${isHi ? "var(--success)" : "var(--border-strong)"}" stroke-width="${isHi ? "3.8" : "1.8"}" stroke-opacity="${!targetEl ? "0.7" : isHi ? "1" : "0.18"}" marker-end="${isHi ? "url(#arrow-gen-hi)" : "url(#arrow-gen)"}"/>`;
+      }
     });
 
     let cntEdges = "";
     ELEMENTS.forEach((from) => {
       const to = COUNTERS[from];
       const p1 = PENT_POS[from], p2 = PENT_POS[to];
-      const isHi = targetEl && from === counterEl && to === targetEl;
       const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy);
       const sx = p1.x + (dx / len) * 15, sy = p1.y + (dy / len) * 15;
       const ex = p2.x - (dx / len) * 17, ey = p2.y - (dy / len) * 17;
-      cntEdges += `<line class="wx-edge" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${isHi ? "var(--info)" : "var(--border-strong)"}" stroke-width="${isHi ? "3.6" : "1.3"}" stroke-dasharray="${isHi ? "none" : "3 3"}" stroke-opacity="${!targetEl ? "0.45" : isHi ? "1" : "0.12"}" ${isHi ? "marker-end=\"url(#arrow-cnt-hi)\"" : ""}/>`;
+      if (isStage2) {
+        // Full visible blue inner star so player can trace who counters any node!
+        cntEdges += `<line class="wx-edge" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="var(--info)" stroke-width="1.9" stroke-dasharray="3.5 2.5" stroke-opacity="0.72" marker-end="url(#arrow-cnt-hi)"/>`;
+      } else {
+        const isHi = Boolean(counterEl && from === counterEl && to === targetEl);
+        cntEdges += `<line class="wx-edge" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${isHi ? "var(--info)" : "var(--border-strong)"}" stroke-width="${isHi ? "3.6" : "1.3"}" stroke-dasharray="${isHi ? "none" : "3 3"}" stroke-opacity="${!targetEl ? "0.45" : isHi ? "1" : "0.12"}" ${isHi ? "marker-end=\"url(#arrow-cnt-hi)\"" : ""}/>`;
+      }
     });
 
     let nodes = "";
@@ -821,17 +1283,19 @@
       const isTarget = targetEl === elId;
       const isCounter = counterEl === elId;
       const isGenOut = genOutEl === elId;
-      const isRelated = !targetEl || isTarget || isCounter || isGenOut;
+      const isRelated = isStage2 || !targetEl || isTarget || isCounter || isGenOut;
       const strokeCol = isTarget ? "var(--primary)" : isGenOut ? "var(--success)" : isCounter ? "var(--info)" : "var(--border-strong)";
-      const sw = isTarget || isGenOut || isCounter ? "3.2" : "1.8";
+      const sw = isTarget ? "3.8" : isGenOut || isCounter ? "3.2" : "1.9";
 
       let tagBadge = "";
-      if (isCounter) {
-        tagBadge = `<circle cx="${p.x + 11.5}" cy="${p.y - 10.5}" r="10.5" fill="var(--info)"/>
-          <text x="${p.x + 11.5}" y="${p.y - 6}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">${t().dialCounterTag.slice(0, 1)}</text>`;
-      } else if (isGenOut) {
-        tagBadge = `<circle cx="${p.x + 11.5}" cy="${p.y - 10.5}" r="10.5" fill="var(--success)"/>
-          <text x="${p.x + 11.5}" y="${p.y - 6}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">${t().dialGenTag.slice(0, 1)}</text>`;
+      if (!isStage2) {
+        if (isCounter) {
+          tagBadge = `<circle cx="${p.x + 11.5}" cy="${p.y - 10.5}" r="10.5" fill="var(--info)"/>
+            <text x="${p.x + 11.5}" y="${p.y - 6}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">${t().dialCounterTag.slice(0, 1)}</text>`;
+        } else if (isGenOut) {
+          tagBadge = `<circle cx="${p.x + 11.5}" cy="${p.y - 10.5}" r="10.5" fill="var(--success)"/>
+            <text x="${p.x + 11.5}" y="${p.y - 6}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">${t().dialGenTag.slice(0, 1)}</text>`;
+        }
       }
 
       nodes += `<g class="wx-node ${isTarget ? "is-active" : ""} ${!isRelated ? "is-dim" : ""}" data-wx-node="${elId}">
@@ -841,7 +1305,7 @@
       </g>`;
     });
 
-    el.wuxingSvgWrap.innerHTML = `<svg class="wuxing-svg" viewBox="0 0 120 120" role="img" aria-label="Corner Five-Element dial">
+    el.wuxingSvgWrap.innerHTML = `<svg class="wuxing-svg" viewBox="0 0 120 120" role="img" aria-label="Five-Element dial">
       <defs>
         <marker id="arrow-gen" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
           <path d="M0,0 L6,3 L0,6 Z" fill="var(--border-strong)"/>
@@ -870,10 +1334,36 @@
   }
 
   function renderHelperPanel() {
+    const selCard = getSelectedCardObj();
+    if (state.stage === 2) {
+      el.helperTitle.textContent = t().helperTitleS2;
+      el.wxLegendRow.innerHTML = `
+        <span class="wx-pill wx-pill-gen">${t().s2RuleGen}</span>
+        <span class="wx-pill wx-pill-cnt">${t().s2RuleCnt}</span>
+      `;
+      if (selCard && selCard.comboChance) {
+        el.tutBanner.textContent = t().s2ComboBanner;
+        el.tutBanner.classList.remove("hidden");
+      } else {
+        el.tutBanner.classList.add("hidden");
+      }
+      return;
+    }
+
     el.helperTitle.textContent = t().helperTitle;
     const targetEl = getDialTargetElement();
+    const tut = selCard && !state.dialManualEl ? getTutorialGuideForCard(selCard.id) : null;
+
     if (!targetEl) {
       el.wxLegendRow.innerHTML = `<span class="wx-pill wx-pill-hint">${t().dialIdleHint}</span>`;
+    } else if (tut && tut.mode === "counter_only") {
+      const cEl = COUNTERED_BY[targetEl];
+      el.wxLegendRow.innerHTML = `<span class="wx-pill wx-pill-cnt">${t().dialCounterPill(ELEMENT_META[cEl].emoji, t().elements[cEl])}</span>`;
+    } else if (tut && tut.mode === "gen_only") {
+      const gEl = GENERATES[targetEl];
+      el.wxLegendRow.innerHTML = `<span class="wx-pill wx-pill-gen">${t().dialGenPill(ELEMENT_META[gEl].emoji, t().elements[gEl])}</span>`;
+    } else if (tut && tut.mode === "gag_only") {
+      el.wxLegendRow.innerHTML = `<span class="wx-pill wx-pill-gag">${t().dialGagPill(ELEMENT_META.wood.emoji, t().crew.wood.name)}</span>`;
     } else {
       const cEl = COUNTERED_BY[targetEl];
       const gEl = GENERATES[targetEl];
@@ -883,8 +1373,6 @@
       `;
     }
 
-    const selCard = getSelectedCardObj();
-    const tut = selCard ? getTutorialGuideForCard(selCard.id) : null;
     if (tut) {
       el.tutBanner.textContent = tut.banner;
       el.tutBanner.classList.remove("hidden");
@@ -893,8 +1381,8 @@
     }
   }
 
-  function buildRoomSvg(parts) {
-    const tier = getRoomTier(parts);
+  function buildRoom1Svg(parts) {
+    const tier = getRoomTier(parts, 1, state.adClaimed);
     const t2 = tier >= 2, t3 = tier >= 3, t4 = tier >= 4;
     return `<svg viewBox="0 0 380 185" width="100%" height="185" role="img" aria-label="Zero-G Ramen Galley">
       <rect x="0" y="0" width="380" height="185" fill="#e8ddd0"/>
@@ -944,18 +1432,87 @@
         <circle cx="240" cy="156" r="10" fill="#b36b37" stroke="#2a211b" stroke-width="1.8"/>
       </g>
       <rect x="82" y="18" width="216" height="26" rx="13" fill="#3a2d23" opacity="0.86"/>
-      <text x="190" y="36" text-anchor="middle" fill="#fffaf3" font-size="15" font-weight="800">${t().roomFull} · ${tier}/4</text>
+      <text x="190" y="36" text-anchor="middle" fill="#fffaf3" font-size="15" font-weight="800">${roomText(1).full} · ${tier}/4</text>
     </svg>`;
+  }
+
+  function buildRoom2Svg(parts) {
+    const tier = getRoomTier(parts, 2, state.adClaimed);
+    const t2 = tier >= 2, t3 = tier >= 3, t4 = tier >= 4;
+    return `<svg viewBox="0 0 380 185" width="100%" height="185" role="img" aria-label="Mars View Hot Bathhouse">
+      <rect x="0" y="0" width="380" height="185" fill="#dce6eb"/>
+      <rect x="14" y="14" width="352" height="157" rx="22" fill="#f4f7f8" stroke="#475569" stroke-width="4"/>
+      <!-- Warm tile floor & wooden bath mat (Tier 1) -->
+      <rect x="18" y="138" width="344" height="29" rx="4" fill="#cbd5e1"/>
+      <rect x="28" y="144" width="90" height="14" rx="4" fill="#c78b4e" stroke="#6b4226" stroke-width="1.8"/>
+      <line x1="46" y1="144" x2="46" y2="158" stroke="#6b4226" stroke-width="1.5"/>
+      <line x1="64" y1="144" x2="64" y2="158" stroke="#6b4226" stroke-width="1.5"/>
+      <line x1="82" y1="144" x2="82" y2="158" stroke="#6b4226" stroke-width="1.5"/>
+      <line x1="100" y1="144" x2="100" y2="158" stroke="#6b4226" stroke-width="1.5"/>
+      <!-- Shower stall (Tier 1) -->
+      <line x1="42" y1="58" x2="42" y2="138" stroke="#64748b" stroke-width="4"/>
+      <path d="M42 64 Q58 58 64 70" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="66" cy="73" rx="10" ry="4" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+      <line x1="60" y1="81" x2="57" y2="94" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3"/>
+      <line x1="66" y1="81" x2="66" y2="97" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3"/>
+      <line x1="72" y1="81" x2="75" y2="94" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3"/>
+      <!-- Tier 4: Panoramic Mars Sunset Window (behind tub) -->
+      <g opacity="${t4 ? "1" : "0.14"}">
+        <rect x="112" y="48" width="156" height="58" rx="14" fill="#f59e6c" stroke="#475569" stroke-width="3.5"/>
+        <rect x="114" y="50" width="152" height="32" rx="12" fill="#4f291c" opacity="0.52"/>
+        <circle cx="234" cy="68" r="11" fill="#fde68a"/>
+        <path d="M114 96 Q156 76 198 90 T266 84 L266 104 L114 104 Z" fill="#b84c27"/>
+      </g>
+      <!-- Tier 2: Heated Cedar Soaking Tub & Steam -->
+      <g opacity="${t2 ? "1" : "0.14"}">
+        <path d="M148 92 Q144 82 150 72 M190 90 Q186 78 192 68 M230 92 Q226 82 232 72" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.82"/>
+        <ellipse cx="190" cy="110" rx="68" ry="13" fill="#56ccf2" stroke="#6b4226" stroke-width="2.5"/>
+        <path d="M122 110 L130 148 Q190 158 250 148 L258 110 Z" fill="#c78b4e" stroke="#6b4226" stroke-width="2.5"/>
+        <path d="M125 126 Q190 136 255 126" fill="none" stroke="#854d0e" stroke-width="3"/>
+        <path d="M128 140 Q190 150 252 140" fill="none" stroke="#854d0e" stroke-width="3"/>
+      </g>
+      <!-- Tier 3: Fog-Free Glowing Mirror & Heated Towel Rack -->
+      <g opacity="${t3 ? "1" : "0.14"}">
+        <circle cx="316" cy="74" r="24" fill="#e0f2fe" stroke="#f59e0b" stroke-width="3.5"/>
+        <path d="M304 66 L316 56 M306 78 L326 60" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <rect x="284" y="108" width="64" height="5" rx="2.5" fill="#64748b"/>
+        <rect x="288" y="111" width="11" height="24" rx="3" fill="#d69e2e" stroke="#475569" stroke-width="1.2"/>
+        <rect x="301" y="111" width="11" height="24" rx="3" fill="#2f9e6b" stroke="#475569" stroke-width="1.2"/>
+        <rect x="314" y="111" width="11" height="24" rx="3" fill="#2b8ac6" stroke="#475569" stroke-width="1.2"/>
+        <rect x="327" y="111" width="11" height="24" rx="3" fill="#e05a2b" stroke="#475569" stroke-width="1.2"/>
+      </g>
+      <!-- Tier 4: Rubber Ducks & 5 Relaxing Crew -->
+      <g opacity="${t4 ? "1" : "0.14"}">
+        <ellipse cx="164" cy="109" rx="7" ry="4.5" fill="#facc15" stroke="#854d0e" stroke-width="1.2"/>
+        <circle cx="169" cy="104" r="3.8" fill="#facc15" stroke="#854d0e" stroke-width="1.2"/>
+        <polygon points="172,104 176,105 172,106.5" fill="#ea580c"/>
+        <ellipse cx="216" cy="108" rx="6" ry="4" fill="#facc15" stroke="#854d0e" stroke-width="1.2"/>
+        <circle cx="220" cy="103.5" r="3.4" fill="#facc15" stroke="#854d0e" stroke-width="1.2"/>
+        <circle cx="144" cy="158" r="9.5" fill="#d69e2e" stroke="#2a211b" stroke-width="1.6"/>
+        <circle cx="167" cy="158" r="9.5" fill="#2f9e6b" stroke="#2a211b" stroke-width="1.6"/>
+        <circle cx="190" cy="158" r="9.5" fill="#2b8ac6" stroke="#2a211b" stroke-width="1.6"/>
+        <circle cx="213" cy="158" r="9.5" fill="#e05a2b" stroke="#2a211b" stroke-width="1.6"/>
+        <circle cx="236" cy="158" r="9.5" fill="#b36b37" stroke="#2a211b" stroke-width="1.6"/>
+      </g>
+      <rect x="74" y="18" width="232" height="26" rx="13" fill="#2a3441" opacity="0.88"/>
+      <text x="190" y="36" text-anchor="middle" fill="#fffaf3" font-size="15" font-weight="800">${roomText(2).full} · ${tier}/4</text>
+    </svg>`;
+  }
+
+  function buildRoomSvg(parts, st = state.stage) {
+    return st === 2 ? buildRoom2Svg(parts) : buildRoom1Svg(parts);
   }
 
   // --- Rendering ---
   function renderHeader() {
+    const cfg = stageCfg();
     const tier = getRoomTier(state.parts);
-    const pct = state.adClaimed ? 100 : Math.min(100, Math.round((state.parts / TARGET_PARTS) * 100));
-    el.roomShort.textContent = t().roomShort;
+    const pct = state.adClaimed ? 100 : Math.min(100, Math.round((state.parts / cfg.targetParts) * 100));
+    el.appShell.classList.toggle("is-stage-2", state.stage === 2);
+    el.roomShort.textContent = roomText().short;
     el.roomTierLabel.textContent = t().tierCounter(tier);
     el.progressFill.style.width = `${pct}%`;
-    el.cardCounter.textContent = `${state.resolvedCount}/${STAGE_ORDER.length}`;
+    el.cardCounter.textContent = `${state.resolvedCount}/${cfg.order.length}`;
     el.gagBtnText.textContent = t().gagBtnLabel;
     el.gagCount.textContent = `${Object.keys(state.unlockedGags).length}`;
     el.soundBtn.textContent = state.soundOn ? "🔊" : "🔇";
@@ -975,7 +1532,13 @@
     }
 
     if (state.selectedIds.length === 0) {
-      el.dispatchStatus.textContent = isSoloTutorialPhase() ? t().statusPickCrewSolo : t().statusPickCrewFree;
+      if (isSoloTutorialPhase()) {
+        el.dispatchStatus.textContent = t().statusPickCrewSolo;
+      } else if (state.stage === 2 && !state.s2ComboIntroShown) {
+        el.dispatchStatus.textContent = t().statusPickCrewS2Basic;
+      } else {
+        el.dispatchStatus.textContent = t().statusPickCrewFree;
+      }
       el.dispatchStatus.className = "dispatch-status";
       el.dispatchBtn.textContent = t().dispatchBtnIdle;
     } else if (state.selectedIds.length === 1) {
@@ -1012,21 +1575,51 @@
         const cEl = COUNTERED_BY[card.element];
         const gEl = GENERATES[card.element];
 
-        const kindText = tut ? tut.badge : card.kind === "crisis" ? t().kindCrisis : t().kindComedy;
-        const kindCls = tut ? "card-kind is-tut" : card.kind === "crisis" ? "card-kind is-crisis" : "card-kind";
+        let kindText = card.kind === "crisis" ? t().kindCrisis : t().kindComedy;
+        let kindCls = card.kind === "crisis" ? "card-kind is-crisis" : "card-kind";
+        if (tut) {
+          kindText = tut.badge;
+          kindCls = tut.badge === t().comboBadge ? "card-kind is-combo" : "card-kind is-tut";
+        } else if (state.stage === 2 && card.comboChance) {
+          kindText = t().comboBadge;
+          kindCls = "card-kind is-combo";
+        }
 
+        // Stage 1: answer-sheet pills (tutorial-aware, zero contradiction on Q1/Q2/Q3)
+        // Stage 2: directional relationship clue ONLY (no answer element named!)
+        let hintBlockHtml = "";
+        if (state.stage === 2) {
+          hintBlockHtml = `<div class="card-clue-line">${card.clue}</div>`;
+        } else if (tut && tut.mode === "counter_only") {
+          hintBlockHtml = `<div class="card-cheat-row"><span class="card-cheat-pill is-cnt">${t().cardCounterShort(ELEMENT_META[cEl].emoji, t().elements[cEl])}</span></div>`;
+        } else if (tut && tut.mode === "gen_only") {
+          hintBlockHtml = `<div class="card-cheat-row"><span class="card-cheat-pill is-gen">${t().cardGenShort(ELEMENT_META[gEl].emoji, t().elements[gEl])}</span></div>`;
+        } else if (tut && tut.mode === "gag_only") {
+          hintBlockHtml = `<div class="card-cheat-row"><span class="card-cheat-pill is-gag">${t().cardGagShort(ELEMENT_META.wood.emoji, t().crew.wood.name)}</span></div>`;
+        } else {
+          hintBlockHtml = `<div class="card-cheat-row">
+            <span class="card-cheat-pill is-cnt">${t().cardCounterShort(ELEMENT_META[cEl].emoji, t().elements[cEl])}</span>
+            <span class="card-cheat-pill is-gen">${t().cardGenShort(ELEMENT_META[gEl].emoji, t().elements[gEl])}</span>
+          </div>`;
+        }
+
+        // Stage 2 labeled patience bar ("耐心")
+        let patienceHtml = "";
+        if (stageCfg().usePatience) {
+          const pct = Math.max(0, Math.min(100, ((PATIENCE_MAX_SEC - slot.age) / PATIENCE_MAX_SEC) * 100));
+          const barCls = pct <= 22 ? "patience-fill is-low" : pct <= 52 ? "patience-fill is-warn" : "patience-fill";
+          patienceHtml = `<div class="patience-row" data-patience-card="${card.id}">
+            <span class="patience-label">${t().patienceLabel}</span>
+            <div class="patience-track"><div class="${barCls}" style="width:${pct.toFixed(1)}%"></div></div>
+            ${slot.patienceExpired ? `<span class="patience-expired-tag">${t().patienceExpiredTag}</span>` : ""}
+          </div>`;
+        }
+
+        const tutHintHtml = tut ? `<div class="card-tut-hint">${tut.cardHint}</div>` : "";
         const grumbleHtml =
           slot.grumbleStage > 0
             ? `<div class="grumble-bubble ${slot.grumbleStage >= 2 ? "is-urgent" : ""}">${card.grumbles[slot.grumbleStage - 1]}</div>`
             : "";
-
-        // Show inline plain-language 生/剋 pills right inside the card so tired eyes never have to squint!
-        const cheatHtml = `<div class="card-cheat-row">
-          <span class="card-cheat-pill is-cnt">${t().cardCounterShort(ELEMENT_META[cEl].emoji, t().elements[cEl])}</span>
-          <span class="card-cheat-pill is-gen">${t().cardGenShort(ELEMENT_META[gEl].emoji, t().elements[gEl])}</span>
-        </div>`;
-
-        const tutHintHtml = tut ? `<div class="card-tut-hint">${tut.cardHint}</div>` : "";
 
         return `<article class="problem-card ${isSel ? "is-selected-card" : ""}" data-card-id="${card.id}" data-el="${card.element}" role="button" tabindex="0" aria-pressed="${isSel}">
           <div class="card-el-col el-${card.element}-badge">
@@ -1039,7 +1632,8 @@
               ${isSel ? `<span class="card-selected-badge">${t().selectedBadge}</span>` : `<span class="card-unselected-hint">${t().tapToSelect}</span>`}
             </div>
             <div class="card-line">${card.line}</div>
-            ${cheatHtml}
+            ${hintBlockHtml}
+            ${patienceHtml}
             ${tutHintHtml}
             ${grumbleHtml}
           </div>
@@ -1052,11 +1646,24 @@
     });
   }
 
+  function updatePatienceDomOnly() {
+    if (!stageCfg().usePatience) return;
+    state.activeCards.forEach((slot) => {
+      const row = el.cardsZone.querySelector(`[data-patience-card="${slot.cardId}"]`);
+      if (!row) return;
+      const fill = row.querySelector(".patience-fill");
+      if (!fill) return;
+      const pct = Math.max(0, Math.min(100, ((PATIENCE_MAX_SEC - slot.age) / PATIENCE_MAX_SEC) * 100));
+      fill.style.width = `${pct.toFixed(1)}%`;
+      fill.className = pct <= 22 ? "patience-fill is-low" : pct <= 52 ? "patience-fill is-warn" : "patience-fill";
+    });
+  }
+
   function renderCrewDock() {
     const selCard = getSelectedCardObj();
     const tut = selCard ? getTutorialGuideForCard(selCard.id) : null;
-    const glowList = tut ? tut.glowCrew : [];
-    const singleSel = !isSoloTutorialPhase() && state.selectedIds.length === 1 ? state.selectedIds[0] : null;
+    const glowList = state.stage === 1 && tut ? tut.glowCrew : [];
+    const singleSel = canUseComboLabels() && state.selectedIds.length === 1 ? state.selectedIds[0] : null;
 
     el.crewDock.innerHTML = CREW_ORDER.map((id) => {
       const cd = state.crewCooldowns[id];
@@ -1121,6 +1728,39 @@
     div.textContent = text;
     el.toastLayer.appendChild(div);
     setTimeout(() => div.remove(), 1550);
+  }
+
+  // --- Stage 2 One-Time Combo Intro ---
+  function checkAndTriggerComboIntro() {
+    if (state.stage !== 2 || state.s2ComboIntroShown) return false;
+    const hasComboCard = state.activeCards.some((slot) => {
+      const c = t().cards.find((x) => x.id === slot.cardId);
+      return Boolean(c && c.comboChance);
+    });
+    if (!hasComboCard) return false;
+
+    if (state.modalOpen === "result") {
+      state.pendingComboIntro = true;
+      return false;
+    }
+    if (state.modalOpen) return false;
+
+    state.s2ComboIntroShown = true;
+    state.pendingComboIntro = false;
+    state.modalOpen = "combo_intro";
+    el.comboIntroTitle.textContent = t().comboIntroTitle;
+    el.comboIntroBody.textContent = t().comboIntroBody;
+    el.comboIntroBtn.textContent = t().comboIntroBtn;
+    el.comboIntroOverlay.classList.remove("hidden");
+    return true;
+  }
+
+  function closeComboIntro() {
+    if (state.modalOpen !== "combo_intro") return;
+    state.modalOpen = null;
+    el.comboIntroOverlay.classList.add("hidden");
+    playSfx("tap");
+    renderAllPlayUI();
   }
 
   // --- Interactions ---
@@ -1267,26 +1907,41 @@
     }, 1800);
   }
 
+  function spawnOneQueuedCard() {
+    if (state.spawnQueue.length === 0) return null;
+    const nextId = state.spawnQueue.shift();
+    state.activeCards.push({ cardId: nextId, age: 0, grumbleStage: 0, patienceExpired: false });
+    playSfx("spawn");
+    return nextId;
+  }
+
   function advanceBoardAfterResolve(cardId) {
+    const cfg = stageCfg();
     state.activeCards = state.activeCards.filter((s) => s.cardId !== cardId);
     state.resolvedCount += 1;
 
-    if (state.resolvedCount < STAGE_ORDER.length) {
-      if (state.resolvedCount < 3) {
-        if (state.spawnQueue.length > 0 && state.activeCards.length === 0) {
-          state.activeCards.push({ cardId: state.spawnQueue.shift(), age: 0, grumbleStage: 0 });
-          playSfx("spawn");
+    if (state.resolvedCount < cfg.order.length) {
+      if (state.stage === 1) {
+        if (state.resolvedCount < 3) {
+          if (state.activeCards.length === 0) spawnOneQueuedCard();
+        } else if (state.resolvedCount === 3) {
+          while (state.activeCards.length < 2 && state.spawnQueue.length > 0) {
+            spawnOneQueuedCard();
+          }
+          state.nextSpawnIn = 3.5;
+        } else if (state.activeCards.length === 0 && state.spawnQueue.length > 0) {
+          spawnOneQueuedCard();
+          state.nextSpawnIn = 2.8;
+        } else {
+          state.nextSpawnIn = Math.min(state.nextSpawnIn, 2.2);
         }
-      } else if (state.resolvedCount === 3) {
-        while (state.activeCards.length < 2 && state.spawnQueue.length > 0) {
-          state.activeCards.push({ cardId: state.spawnQueue.shift(), age: 0, grumbleStage: 0 });
+      } else {
+        // Stage 2: Always keep at least 1 card immediately; next card slides in smoothly (even during result spotlight!)
+        if (state.activeCards.length === 0 && state.spawnQueue.length > 0) {
+          spawnOneQueuedCard();
         }
-        state.nextSpawnIn = 3.5;
-        playSfx("spawn");
-      } else if (state.activeCards.length === 0 && state.spawnQueue.length > 0) {
-        state.activeCards.push({ cardId: state.spawnQueue.shift(), age: 0, grumbleStage: 0 });
-        state.nextSpawnIn = 3.0;
-        playSfx("spawn");
+        const maxCap = currentMaxActiveCards();
+        state.nextSpawnIn = maxCap >= 3 ? 1.8 : 2.1;
       }
     }
 
@@ -1295,19 +1950,26 @@
   }
 
   // --- Tiered Dispatch Results ---
-  // Ordinary Solve (counter_solo / harmony_combo): non-blocking top-edge flash, keeps pace moving!
-  // Perfect Solve & Backfire: big center spotlight (21px gag), next card queued visibly behind with patience FROZEN, 4s auto-continue ring, tap anywhere to continue!
   function dispatchCrew(cardId, crewIds) {
-    if (!state.activeCards.some((s) => s.cardId === cardId)) return;
+    const slot = state.activeCards.find((s) => s.cardId === cardId);
+    if (!slot) return;
     const card = t().cards.find((c) => c.id === cardId);
-    const res = resolveDispatch(card.element, crewIds);
+    const res = resolveDispatch(card, crewIds);
     const out = t().outcomes[res.type];
 
-    state.parts += out.parts;
-    if (res.type === "perfect_solo" || res.type === "super_combo") state.perfectCount += 1;
-    else if (res.type === "counter_solo" || res.type === "harmony_combo") state.normalCount += 1;
+    // Patience expiry only trims furniture parts by 1 (min 1) — never loses!
+    const earnedParts = slot.patienceExpired ? Math.max(1, out.parts - 1) : out.parts;
+    state.parts += earnedParts;
 
-    if (cardId === "c4" || crewIds.length === 2) state.duoTutorialDone = true;
+    if (res.type === "perfect_solo" || res.type === "super_combo" || res.type === "combo_jackpot") {
+      state.perfectCount += 1;
+    } else if (res.type === "counter_solo" || res.type === "harmony_combo") {
+      state.normalCount += 1;
+    }
+
+    if (state.stage === 1 && (cardId === "c4" || crewIds.length === 2)) {
+      state.duoTutorialDone = true;
+    }
 
     crewIds.forEach((cid) => {
       state.crewCooldowns[cid] = COOLDOWN_SEC;
@@ -1321,7 +1983,7 @@
     } else if (res.type === "counter_solo") {
       punchline = card.lines.counter;
       playSfx("counter");
-    } else if (res.type === "super_combo") {
+    } else if (res.type === "super_combo" || res.type === "combo_jackpot") {
       punchline = card.lines.super;
       playSfx("super");
     } else if (res.type === "harmony_combo") {
@@ -1338,20 +2000,26 @@
       playSfx("gag");
     }
 
-    // Advance board IMMEDIATELY so next customer is visibly queued!
+    if (slot.patienceExpired) {
+      punchline += t().patiencePenaltyNote;
+    }
+
+    // Advance board IMMEDIATELY so next customer is queued (and additional cards can still slide in behind spotlight!)
     advanceBoardAfterResolve(cardId);
-    const isFinished = state.resolvedCount >= STAGE_ORDER.length;
+    const isFinished = state.resolvedCount >= stageCfg().order.length;
 
     const isOrdinary = res.type === "counter_solo" || res.type === "harmony_combo";
     if (isOrdinary) {
       showEdgeFlash(out.label, punchline);
       if (isFinished) {
         finishStage();
+      } else {
+        checkAndTriggerComboIntro();
       }
       return;
     }
 
-    // Perfect Solve or Backfire -> Big Center Spotlight with 4s countdown ring & frozen patience behind
+    // Perfect Solve or Backfire -> Big Center Spotlight with 4s ring & frozen patience behind
     el.edgeFlashLayer.innerHTML = "";
     state.modalOpen = "result";
     state.pendingResult = {
@@ -1363,6 +2031,9 @@
       remainingMs: RESULT_AUTO_MS,
       pendingFinish: isFinished,
     };
+
+    // If a combo card is already visible on board right now, queue the 1-time explanation for right after spotlight
+    checkAndTriggerComboIntro();
 
     renderResultModal();
     updateResultRingDom();
@@ -1412,6 +2083,10 @@
 
     if (pendingFinish) {
       finishStage();
+    } else if (state.pendingComboIntro) {
+      checkAndTriggerComboIntro();
+    } else {
+      renderAllPlayUI();
     }
   }
 
@@ -1425,8 +2100,11 @@
   }
 
   // --- Lifecycle & Loop ---
-  function startStage() {
+  function startStage(stageNum = 1) {
     stopLoop();
+    state.stage = stageNum;
+    const cfg = stageCfg(stageNum);
+
     state.phase = "playing";
     state.modalOpen = null;
     state.parts = 0;
@@ -1435,19 +2113,32 @@
     state.perfectCount = 0;
     state.normalCount = 0;
     state.duoTutorialDone = false;
+    state.pendingComboIntro = false;
     state.selectedIds = [];
     state.dialManualEl = null;
     state.pendingResult = null;
     state.crewCooldowns = { metal: 0, wood: 0, water: 0, fire: 0, earth: 0 };
 
-    state.spawnQueue = STAGE_ORDER.slice(1);
-    state.activeCards = [{ cardId: STAGE_ORDER[0], age: 0, grumbleStage: 0 }];
-    state.selectedCardId = STAGE_ORDER[0];
-    state.nextSpawnIn = 3.5;
+    if (stageNum === 1) {
+      state.spawnQueue = cfg.order.slice(1);
+      state.activeCards = [{ cardId: cfg.order[0], age: 0, grumbleStage: 0, patienceExpired: false }];
+      state.selectedCardId = cfg.order[0];
+      state.nextSpawnIn = 3.5;
+    } else {
+      // Stage 2 starts immediately with 2 cards!
+      state.spawnQueue = cfg.order.slice(2);
+      state.activeCards = [
+        { cardId: cfg.order[0], age: 0, grumbleStage: 0, patienceExpired: false },
+        { cardId: cfg.order[1], age: 0, grumbleStage: 0, patienceExpired: false },
+      ];
+      state.selectedCardId = cfg.order[0];
+      state.nextSpawnIn = 2.6;
+    }
 
     el.edgeFlashLayer.innerHTML = "";
     el.introOverlay.classList.add("hidden");
     el.resultOverlay.classList.add("hidden");
+    el.comboIntroOverlay.classList.add("hidden");
     el.settleOverlay.classList.add("hidden");
     el.gagOverlay.classList.add("hidden");
     el.wxOverlay.classList.add("hidden");
@@ -1469,13 +2160,35 @@
     }
   }
 
+  function maybeSpawnNextCard(dt) {
+    const canSpawn =
+      (state.stage === 2 || state.resolvedCount >= 3) &&
+      state.spawnQueue.length > 0 &&
+      state.activeCards.length < currentMaxActiveCards();
+    if (!canSpawn) return false;
+
+    state.nextSpawnIn -= dt;
+    if (state.nextSpawnIn <= 0) {
+      spawnOneQueuedCard();
+      state.nextSpawnIn = state.stage === 2 ? (currentMaxActiveCards() >= 3 ? 2.2 : 2.8) : 3.5;
+      ensureValidSelectedCard();
+      return true;
+    }
+    return false;
+  }
+
   function tick(ts) {
     const dt = Math.min(0.1, Math.max(0, (ts - state.lastTs) / 1000));
     state.lastTs = ts;
 
     if (state.phase === "playing") {
-      // During Result Spotlight: patience (slot.age) & spawns are FROZEN; only the 4s auto-continue ring counts down!
       if (state.modalOpen === "result" && state.pendingResult) {
+        // Requirement 5: During Result Spotlight, background queue CAN still slide in new cards, while patience stays STRICTLY FROZEN!
+        const spawned = maybeSpawnNextCard(dt);
+        if (spawned) {
+          renderCards();
+          checkAndTriggerComboIntro(); // queues pendingComboIntro if first combo card slid in
+        }
         state.pendingResult.remainingMs -= dt * 1000;
         if (state.pendingResult.remainingMs <= 0) {
           onResultContinue();
@@ -1493,7 +2206,21 @@
           }
         });
 
-        if (state.resolvedCount >= 3) {
+        if (stageCfg().usePatience) {
+          state.activeCards.forEach((slot) => {
+            if (!slot.patienceExpired) {
+              slot.age = Math.min(PATIENCE_MAX_SEC, slot.age + dt);
+              if (slot.age >= PATIENCE_MAX_SEC) {
+                slot.patienceExpired = true;
+                slot.grumbleStage = 2;
+                needCardsRender = true;
+              } else if (slot.age >= PATIENCE_MAX_SEC * 0.5 && slot.grumbleStage < 1) {
+                slot.grumbleStage = 1;
+                needCardsRender = true;
+              }
+            }
+          });
+        } else if (state.resolvedCount >= 3) {
           state.activeCards.forEach((slot) => {
             slot.age += dt;
             const newStage = slot.age >= GRUMBLE_2_SEC ? 2 : slot.age >= GRUMBLE_1_SEC ? 1 : 0;
@@ -1504,24 +2231,21 @@
           });
         }
 
-        if (state.resolvedCount >= 3 && state.spawnQueue.length > 0 && state.activeCards.length < 2) {
-          state.nextSpawnIn -= dt;
-          if (state.nextSpawnIn <= 0) {
-            state.activeCards.push({ cardId: state.spawnQueue.shift(), age: 0, grumbleStage: 0 });
-            state.nextSpawnIn = 3.5;
-            ensureValidSelectedCard();
-            playSfx("spawn");
-            needCardsRender = true;
-          }
+        if (maybeSpawnNextCard(dt)) {
+          needCardsRender = true;
         }
 
         if (needDockRender) renderCrewDock();
         else updateCooldownDomOnly();
+
         if (needCardsRender) {
           renderCards();
           renderWuxingDial();
           renderHelperPanel();
           renderDispatchBar();
+          checkAndTriggerComboIntro();
+        } else {
+          updatePatienceDomOnly();
         }
       }
     }
@@ -1529,9 +2253,23 @@
     state.rafId = requestAnimationFrame(tick);
   }
 
+  function recordCurrentRoomProgress() {
+    const tier = getRoomTier(state.parts, state.stage, state.adClaimed);
+    const pct = getRoomPct(state.parts, state.stage, state.adClaimed);
+    const prev = state.rooms[state.stage];
+    state.rooms[state.stage] = {
+      unlocked: true,
+      tier: Math.max(prev.tier || 1, tier),
+      pct: Math.max(prev.pct || 0, pct),
+      adClaimed: Boolean(prev.adClaimed || state.adClaimed),
+    };
+    saveProgress();
+  }
+
   function finishStage() {
     state.phase = "settled";
     el.edgeFlashLayer.innerHTML = "";
+    recordCurrentRoomProgress();
     renderHeader();
     renderSettlement();
     el.settleOverlay.classList.remove("hidden");
@@ -1539,57 +2277,101 @@
   }
 
   function renderSettlement() {
-    const tier = getRoomTier(state.parts);
-    const pct = state.adClaimed ? 100 : Math.min(100, Math.round((tier / 4) * 100));
-    el.settleTitle.textContent = t().settleTitle;
-    el.settleSub.textContent = t().settleSub(tier, pct);
-    el.roomSvgWrap.innerHTML = buildRoomSvg(state.parts);
+    const st = state.stage;
+    const rt = roomText(st);
+    const tier = getRoomTier(state.parts, st, state.adClaimed);
+    const pct = getRoomPct(state.parts, st, state.adClaimed);
 
-    el.tierChips.innerHTML = t()
-      .tierNames.map((name, idx) => `<div class="tier-chip ${idx < tier ? "is-unlocked" : ""}">${idx < tier ? "✓" : "○"} ${name}</div>`)
+    el.settleTitle.textContent = rt.settleTitle;
+    el.settleSub.textContent = t().settleSub(tier, pct);
+    el.roomSvgWrap.innerHTML = buildRoomSvg(state.parts, st);
+
+    el.tierChips.innerHTML = rt.tierNames
+      .map((name, idx) => `<div class="tier-chip ${idx < tier ? "is-unlocked" : ""}">${idx < tier ? "✓" : "○"} ${name}</div>`)
       .join("");
 
-    el.settleQuote.textContent = t().settleQuotes[tier - 1];
+    // Show persistent multi-room strip whenever Stage 2 is reached or both rooms have progress
+    if (st === 2 || state.rooms[2].unlocked) {
+      const r1 = state.rooms[1];
+      const r2 = state.rooms[2];
+      el.shipRoomsStrip.innerHTML = `
+        <div class="ship-room-badge ${r1.unlocked ? "is-done" : ""}">${t().shipRoomStatus(roomText(1).shortPlain, r1.unlocked, r1.pct)}</div>
+        <div class="ship-room-badge ${r2.unlocked ? "is-done" : ""}">${t().shipRoomStatus(roomText(2).shortPlain, r2.unlocked, r2.pct)}</div>
+      `;
+      el.shipRoomsStrip.classList.remove("hidden");
+    } else {
+      el.shipRoomsStrip.classList.add("hidden");
+    }
+
+    el.settleQuote.textContent = rt.settleQuotes[tier - 1];
     el.statPerfectVal.textContent = String(state.perfectCount);
     el.statPerfectLbl.textContent = t().settleStatsPerfect;
     el.statNormalVal.textContent = String(state.normalCount);
     el.statNormalLbl.textContent = t().settleStatsNormal;
-    el.statGagsVal.textContent = `${Object.keys(state.unlockedGags).length}/${GAG_KEYS.length}`;
+    el.statGagsVal.textContent = `${Object.keys(state.unlockedGags).length}/${ALL_GAG_KEYS.length}`;
     el.statGagsLbl.textContent = t().settleStatsGags;
 
-    el.fakeAdBtn.disabled = state.adClaimed;
-    el.fakeAdBtn.textContent = state.adClaimed ? t().fakeAdDone : t().fakeAdBtn;
+    const isFull = state.adClaimed || tier >= 4;
+    el.fakeAdBtn.disabled = isFull;
+    el.fakeAdBtn.textContent = isFull ? rt.fakeAdDone : t().fakeAdBtn;
+
+    if (st === 1) {
+      el.nextStageBtn.textContent = t().nextStageBtn;
+      el.nextStageBtn.classList.remove("hidden");
+      el.replayBtn.textContent = t().replayKeepBtn;
+      el.replayS1Btn.classList.add("hidden");
+      el.settleReplayRow.classList.add("is-single");
+    } else {
+      el.nextStageBtn.classList.add("hidden");
+      el.replayBtn.textContent = t().replayS2Btn;
+      el.replayS1Btn.textContent = t().replayS1Btn;
+      el.replayS1Btn.classList.remove("hidden");
+      el.settleReplayRow.classList.remove("is-single");
+    }
+
     el.settleGagsBtn.textContent = t().viewGagsBtn;
     el.copyShareBtn.textContent = t().copyShareBtn;
-    el.replayBtn.textContent = t().replayBtn;
+  }
+
+  function renderGagItems(keys) {
+    return keys
+      .map((key) => {
+        const entry = state.unlockedGags[key];
+        const card = t().cards.find((c) => c.id === key);
+        if (!entry) {
+          return `<div class="gag-item is-locked">
+            <div class="gag-item-title">🔒 ${t().gagLockedTitle}</div>
+            <div class="gag-item-body">${t().gagLockedHint}</div>
+          </div>`;
+        }
+        if (card) {
+          return `<div class="gag-item">
+            <div class="gag-item-title">😂 ${card.gagTitle}</div>
+            <div class="gag-item-body">${card.lines.gag}</div>
+          </div>`;
+        }
+        const tmpl = t().clashTemplates[key];
+        return `<div class="gag-item">
+          <div class="gag-item-title">💥 ${tmpl.title}</div>
+          <div class="gag-item-body">${tmpl.line(crewDisplay(entry.a), crewDisplay(entry.b))}</div>
+        </div>`;
+      })
+      .join("");
   }
 
   function openGags() {
     state.modalOpen = "gags";
     el.gagModalTitle.textContent = t().gagTitle;
-    el.gagModalSub.textContent = t().gagSub(Object.keys(state.unlockedGags).length, GAG_KEYS.length);
+    el.gagModalSub.textContent = t().gagSub(Object.keys(state.unlockedGags).length, ALL_GAG_KEYS.length);
 
-    el.gagList.innerHTML = GAG_KEYS.map((key) => {
-      const entry = state.unlockedGags[key];
-      const card = t().cards.find((c) => c.id === key);
-      if (!entry) {
-        return `<div class="gag-item is-locked">
-          <div class="gag-item-title">🔒 ${t().gagLockedTitle}</div>
-          <div class="gag-item-body">${t().gagLockedHint}</div>
-        </div>`;
-      }
-      if (card) {
-        return `<div class="gag-item">
-          <div class="gag-item-title">😂 ${card.gagTitle}</div>
-          <div class="gag-item-body">${card.lines.gag}</div>
-        </div>`;
-      }
-      const tmpl = t().clashTemplates[key];
-      return `<div class="gag-item">
-        <div class="gag-item-title">💥 ${tmpl.title}</div>
-        <div class="gag-item-body">${tmpl.line(crewDisplay(entry.a), crewDisplay(entry.b))}</div>
-      </div>`;
-    }).join("");
+    el.gagList.innerHTML = `
+      <div class="gag-section-title">${t().gagSec1}</div>
+      ${renderGagItems(GAG_KEYS_S1)}
+      <div class="gag-section-title">${t().gagSec2}</div>
+      ${renderGagItems(GAG_KEYS_S2)}
+      <div class="gag-section-title">${t().gagSecClash}</div>
+      ${renderGagItems(GAG_KEYS_CLASH)}
+    `;
 
     el.gagOverlay.classList.remove("hidden");
   }
@@ -1620,7 +2402,7 @@
     el.adActionBtn.disabled = true;
 
     let elapsed = 0;
-    const total = 2600;
+    const total = FAKE_AD_MS;
     el.adActionBtn.textContent = t().fakeAdWait(3);
     el.adOverlay.classList.remove("hidden");
 
@@ -1634,7 +2416,7 @@
         el.adActionBtn.disabled = false;
         el.adActionBtn.textContent = t().fakeAdClaim;
       } else {
-        el.adActionBtn.textContent = t().fakeAdWait(Math.max(0, Math.ceil((total - elapsed) / 1000)));
+        el.adActionBtn.textContent = t().fakeAdWait(Math.max(1, Math.ceil((total - elapsed) / 1000)));
       }
     }, 100);
   }
@@ -1645,24 +2427,29 @@
       state.adTimer = null;
     }
     state.adClaimed = true;
-    state.parts = Math.max(TARGET_PARTS, state.parts * 2);
+    state.parts = Math.max(stageCfg().targetParts, state.parts * 2);
     state.modalOpen = null;
     el.adOverlay.classList.add("hidden");
+    recordCurrentRoomProgress();
     renderHeader();
     renderSettlement();
     playSfx("super");
   }
 
   function copyShareText() {
-    const tier = getRoomTier(state.parts);
-    const pct = state.adClaimed ? 100 : Math.min(100, Math.round((tier / 4) * 100));
+    const pct = getRoomPct(state.parts, state.stage, state.adClaimed);
     const text = t().shareTemplate(
+      state.stage,
+      roomText().full,
       pct,
       Object.keys(state.unlockedGags).length,
-      GAG_KEYS.length,
+      ALL_GAG_KEYS.length,
       state.perfectCount,
       state.normalCount,
-      state.adClaimed
+      state.adClaimed,
+      state.rooms[1].pct,
+      state.rooms[2].unlocked,
+      state.rooms[2].pct
     );
     const onDone = () => showCopyToast(t().copiedToast);
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1691,6 +2478,7 @@
     el.introDesc.textContent = t().introDesc;
     el.introMotto.textContent = t().introMotto;
     el.startBtn.textContent = `🚀 ${t().startBtn}`;
+    el.startS2Btn.textContent = t().startS2Btn;
     $("intro-art-wrap").innerHTML = buildIntroSvg();
   }
 
@@ -1700,14 +2488,21 @@
     renderIntro();
     renderAllPlayUI();
     if (state.modalOpen === "result") renderResultModal();
+    if (state.modalOpen === "combo_intro") {
+      el.comboIntroTitle.textContent = t().comboIntroTitle;
+      el.comboIntroBody.textContent = t().comboIntroBody;
+      el.comboIntroBtn.textContent = t().comboIntroBtn;
+    }
     if (state.phase === "settled") renderSettlement();
     if (state.modalOpen === "gags") openGags();
     if (state.modalOpen === "wuxing") openWuxingGuide();
   }
 
-  el.startBtn.addEventListener("click", () => { ensureAudio(); playSfx("tap"); startStage(); });
+  el.startBtn.addEventListener("click", () => { ensureAudio(); playSfx("tap"); startStage(1); });
+  el.startS2Btn.addEventListener("click", () => { ensureAudio(); playSfx("tap"); startStage(2); });
   el.dispatchBtn.addEventListener("click", onConfirmDispatch);
   el.resultOverlay.addEventListener("click", onResultContinue);
+  el.comboIntroBtn.addEventListener("click", closeComboIntro);
   el.gagBtn.addEventListener("click", () => { playSfx("tap"); openGags(); });
   el.soundBtn.addEventListener("click", () => { state.soundOn = !state.soundOn; if (state.soundOn) playSfx("tap"); renderHeader(); });
   el.langBtn.addEventListener("click", toggleLang);
@@ -1716,9 +2511,11 @@
   el.wxGuideDoneBtn.addEventListener("click", () => { state.modalOpen = null; el.wxOverlay.classList.add("hidden"); });
   el.fakeAdBtn.addEventListener("click", openFakeAd);
   el.adActionBtn.addEventListener("click", claimFakeAd);
+  el.nextStageBtn.addEventListener("click", () => { ensureAudio(); playSfx("tap"); startStage(2); });
   el.settleGagsBtn.addEventListener("click", openGags);
   el.copyShareBtn.addEventListener("click", copyShareText);
-  el.replayBtn.addEventListener("click", () => { playSfx("tap"); startStage(); });
+  el.replayBtn.addEventListener("click", () => { playSfx("tap"); startStage(state.stage); });
+  el.replayS1Btn.addEventListener("click", () => { playSfx("tap"); startStage(1); });
   $("wx-guide-btn").addEventListener("click", () => { playSfx("tap"); openWuxingGuide(); });
 
   renderIntro();
